@@ -324,16 +324,6 @@ Running the investigation agent as a dedicated ordinary account is now the defau
 - Documentation: FAQ Q28, §10.1 of the Server manual and the MCP setup page now cover the account, the tool, the login and what an ordinary user cannot see (10 languages).
 - Verification: in a root container with a stand-in agent, the whole wizard run, the account creation, the copy, the detection of a missing login, the login, the re-check and the exit codes of `login` and `test` were checked. The 9 new unit tests and the 10-language table checks pass. **Not run: the copy and the login with the real agy, Claude Code, Codex CLI and OpenCode, and the actions on the Server screen.**
 
-### 2.3.2
-
-This release fixes the false detection of Apple's push relay name as brand impersonation and the injection notice raised at every test run.
-
-- **Fixed: the link safety check flagged `webcourier-vs.push-apple.com.akadns.net` (used for Apple push, web notifications and passkeys) as "suspected brand impersonation".** The check raises a suspicion when a brand word is in the subdomain part and not in the real name. `push-apple.com.akadns.net` is now excluded as the brand's own place. The same word under a name that anyone can register is still found. It is the same fix as Linux 2.7.2.
-- **Fixed: running `xcodebuild test` under `/tmp` raised "library injection by DYLD_INSERT_LIBRARIES was detected" every time.** The test executable was reported by its real path (`/private/tmp/...`) while the injected library path was written through the link (`/tmp/...`). They are the same file, but as strings they did not match, so the library was not trusted. Both paths are now compared in the same form. A file with the same name in another place under `/tmp` is still detected.
-- **Improved: the Xcode chosen with `xcode-select -s` is trusted for injected libraries wherever it is installed.** An Xcode named `Xcode-beta.app`, one in a home folder or one on another disk no longer raises a notice at every test run. The link `/var/db/xcode_select_link` (only root can change it) is read, and it is used only when it names `<name>.app/Contents/Developer` or the Command Line Tools folder. A link to a person's folder or a plain folder is not made a trusted place.
-- The Endpoint Security extension and the LinkFilter are unchanged (this release does not replace the extensions or ask for approval again).
-- Verification: `xcodebuild test` at the release head passed 5,135 tests with 0 failures. A test for this name was added to `LinkSafetyAuditorTests` (35 tests pass).
-
 ## 2.3.1
 
 A small follow-up: a web shell found by the File Scan Guard is handed to the investigation agent too.
@@ -1086,6 +1076,16 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 
 ## RoamSwitch for Mac
+
+## 2.3.2
+
+This release fixes the false detection of Apple's push relay name as brand impersonation and the injection notice raised at every test run.
+
+- **Fixed: the link safety check flagged `webcourier-vs.push-apple.com.akadns.net` (used for Apple push, web notifications and passkeys) as "suspected brand impersonation".** The check raises a suspicion when a brand word is in the subdomain part and not in the real name. `push-apple.com.akadns.net` is now excluded as the brand's own place. The same word under a name that anyone can register is still found. It is the same fix as Linux 2.7.2.
+- **Fixed: running `xcodebuild test` under `/tmp` raised "library injection by DYLD_INSERT_LIBRARIES was detected" every time.** The test executable was reported by its real path (`/private/tmp/...`) while the injected library path was written through the link (`/tmp/...`). They are the same file, but as strings they did not match, so the library was not trusted. Both paths are now compared in the same form. A file with the same name in another place under `/tmp` is still detected.
+- **Improved: the Xcode chosen with `xcode-select -s` is trusted for injected libraries wherever it is installed.** An Xcode named `Xcode-beta.app`, one in a home folder or one on another disk no longer raises a notice at every test run. The link `/var/db/xcode_select_link` (only root can change it) is read, and it is used only when it names `<name>.app/Contents/Developer` or the Command Line Tools folder. A link to a person's folder or a plain folder is not made a trusted place.
+- The Endpoint Security extension and the LinkFilter are unchanged (this release does not replace the extensions or ask for approval again).
+- Verification: `xcodebuild test` at the release head passed 5,135 tests with 0 failures. A test for this name was added to `LinkSafetyAuditorTests` (35 tests pass).
 
 ## 2.3.1
 
