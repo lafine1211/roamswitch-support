@@ -15,6 +15,21 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.7.1
+
+This release fixes machines with no screen where a person who installed over ssh could not log in again after logging out.
+
+- **Fixed: on a machine with no screen, on a network that is not registered, ssh was stopped and could not be used to log in again.** In 2.7.0, the automatic stop of shared services stopped ssh.service and ssh.socket in about 5 seconds, and the Maximum Lockdown and Balanced firewall also dropped new ssh connections. The session in use stayed, but no new connection could come in, and a reboot did not bring it back. In 2.7.1, on a machine with no screen (no display manager and no local session with a screen), ssh is not stopped, and an input rule allows new connections to the sshd port. Setting `ssh_keep_reachable_when_headless` to false restores the 2.7.0 behaviour (the default is true). The reason ssh was not stopped is shown in the journal, `roamswitch guards` and `roamswitch sharing status`. Air-Gap is unchanged: during Air-Gap ssh is cut too. When the check cannot be read, the machine is treated as one with a screen.
+- **Changed: when the Client is newly installed from inside an ssh session, the automatic stop of shared services (`sharing_service_control_enabled`) is off by default.** At the end of the install a notice states the cause, the facts, the decision and the action (10 languages), and one notification is sent after the daemon starts. `roamswitch sharing on` turns it back on. An upgrade writes nothing. A value already set is used as it is.
+- **Fixed: on a cgroup v1 host, pressing "Quit and recover" in the app left the frozen process frozen.** The process is now thawed after SIGKILL. The cgroup v2 behaviour is unchanged.
+- **Fixed: the Server notice for a burst whose writer could not be identified (pid 0) told the person to run `ps -p 0` and `sudo kill -KILL 0`.** `kill -KILL 0` ends the whole process group of the one who runs it. The notice now says the writer could not be identified, no process was stopped, and to check with `roamswitch timeline` (10 languages).
+- **Fixed: when an `lsof` or `fuser` that touches a volume that has stopped answering gets stuck in the kernel (state D) and cannot be ended, the per-minute checks no longer start one new copy after another, and the calling thread no longer waits forever.** A child that was killed at the time limit but is still alive blocks the same program until it ends, and the check is reported as not measured. `lsof` now runs with `-b` so it avoids the calls that block on such a volume.
+- **Known limits:** a process stuck inside a kernel call cannot be ended even by SIGKILL. Until the volume answers again, checks that depend on that tool (such as the listening-port check) fall back to reading `/proc`, or are reported as not measured. This was not tried on a real stopped volume.
+- **Known limits:** many short-lived programs started at once in the background, each creating a random-looking file and removing the original, produced neither an Air-Gap nor a record in the one run measured (the same work run one program after the other is recorded). Frequency and conditions were not measured.
+- **Known limits:** the dedicated decoys (the four files in `~/.local/share/roamswitch/canary`) are owned by root (0644), and a program running with an ordinary account's rights cannot write to them. The user decoys (hidden files in `~/Documents` and `~/Desktop`) are created only where those folders exist. Where they do not exist (a server with no screen, a newly created account), the decoys are the four dedicated ones only. Ransomware that runs with an ordinary account's rights is caught by a decoy only where the user decoys have been created.
+- **Known limits:** a real machine with a screen (a setup with a display manager installed), rpm installs and arm64 were not measured. The screen check was tested with a fake `lightdm.service`.
+- Verification: `cargo test --workspace` was run in a container: 7,316 tests passed, 0 failed. On an Ubuntu 24.04 VM (no screen, 2.7.0 to 2.7.1) an upgrade and a new install from inside ssh were measured. After the new install, new ssh connections succeeded in all 3 tries. That the setting can stop it, and that "Quit and recover" ends the process on cgroup v1, were also checked.
+
 ### 2.7.0
 
 This release changes how the ransomware rules act, makes restriction notices state cause and action, and adds container scanning and trusted-network identification.
@@ -1044,6 +1059,16 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 
 ## RoamSwitch for Mac
+
+## 2.3.1
+
+This release fixes a false notice that appeared every time a Terminal tab was closed, and `lsof` processes of the helper piling up while an external disk was being checked.
+
+- **Fixed: closing a Terminal tab raised "a log or history was removed" (the removal of `~/.zsh_sessions/_expiration_lockfile`).** Terminal's zsh setup (`/etc/zshrc_Apple_Terminal`) sweeps old sessions once a day. It makes `_expiration_lockfile` and removes it with `/bin/rm` when it is done. Only these two files (`_expiration_lockfile` and `_expiration_check_timestamp`) are no longer watched. The command history (`.history`, `.historynew`) is still watched.
+- **Fixed: `lsof` processes of the helper piled up while an external disk was being checked.** A `lsof` that goes to a disk under check, or a share that does not answer, waits in the kernel and cannot be ended even by SIGKILL. After the time limit the next per-minute request started a new `lsof`, so one was left behind every minute for as long as the disk check lasted. `lsof` now runs with `-b` to avoid the calls that can wait. While an earlier `lsof` is still there, a new one is not started, and the check is treated as not measured (it is not read as "no listening ports"). This covers the listening-port list and the SSH connection checks.
+- **Known limits:** a process stuck inside a kernel call cannot be ended even by SIGKILL. That `lsof` stays until the volume answers. A real disk check of 30 minutes or more was not run through this fix.
+- The Endpoint Security extension and the LinkFilter are unchanged (this release does not replace the extensions or ask for approval again).
+- Verification: xcodebuild test was run at the release head: 5,132 tests passed, 0 failed. Tests were added for the Terminal sweep (the two sweep files are not watched; the same names outside `~/.zsh_sessions`, similar names and `.history` are still watched) and for the `lsof` pile-up (no new run while the earlier one is alive, a new run once it is gone).
 
 ## 2.3.0
 
