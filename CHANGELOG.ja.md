@@ -2,9 +2,11 @@
 
 [English](CHANGELOG.md) | **日本語**
 
-RoamSwitch のユーザー向け変更点。Mac 版（1.x）と
-Linux 版（別系列・1.x）でバージョン番号は独立しています。
+RoamSwitch のユーザー向け変更点。Mac 版と
+Linux 版（別系列）でバージョン番号は独立しています。
 古い版は、範囲でまとめています。
+
+製品: [AccessScope](#accessscope) | [PathScope](#pathscope) | [PersonalSOC](#personalsoc) | [RoamSwitch Sensor](#roamswitch-sensor) | [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#roamswitch-for-mac)
 
 ---
 

@@ -3,8 +3,10 @@
 **English** | [日本語](CHANGELOG.ja.md)
 
 All notable user‑facing changes to RoamSwitch. The Mac
-edition (1.x) and the Linux edition (1.x, a separate series) are versioned
+edition and the Linux edition (a separate series) are versioned
 independently. Older releases are summarized in ranges.
+
+Products: [AccessScope](#accessscope) | [PathScope](#pathscope) | [PersonalSOC](#personalsoc) | [RoamSwitch Sensor](#roamswitch-sensor) | [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#roamswitch-for-mac)
 
 ---
 
