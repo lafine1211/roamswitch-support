@@ -1599,7 +1599,7 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 
 ## 2.3.0
 
-This release changes how the ransomware rules act, makes restriction notices state cause and action, and replaces the Endpoint Security extension. After updating, System Settings asks you to approve the extensions again.
+This release changes how the ransomware rules act, makes restriction notices state cause and action, and replaces the Endpoint Security extension. After updating, System Settings may ask you to approve the extensions again.
 
 - **Changed: the Endpoint Security extension (build 7) and LinkFilter (build 62) are replaced. After the update you may be asked to approve the extensions again.** The build switch for ES AUTH (answering allow or deny for executions and USB mounts) was removed, and AUTH is always on. When the helper is replaced, the version check now includes the XPC protocol fingerprint. The unified log shows the helper version and the state of the tool-output record.
 - **Changed: the ransomware rules no longer suspend processes.** On a detection they raise Air-Gap and send a notice. Canary-file and manual suspends are unchanged. Releasing quarantine no longer resumes processes that were suspended.
