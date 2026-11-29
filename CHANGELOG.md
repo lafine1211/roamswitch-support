@@ -15,6 +15,23 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.7.2
+
+This release fixes false detections around Timeshift snapshots and adds detection of rewritten logs.
+
+- **Fixed: an old `roamswitch-app` (2.6.6) inside a Timeshift snapshot was reported as ClamAV `Unix.Trojan.Ekoms-1`.** The check that decides whether a file is an old copy of this product was not recognizing it, because the built-in YARA UPX rule ("an ELF that contains `UPX!`") matched the `UPX!` marker that the app's own YARA engine holds. A real UPX-packed file has no plain text such as this product's Desktop Entry, so a match by the UPX rule alone no longer blocks the check. A file that matches any other rule is still not accepted as this product. On the real 2.6.6 the result changed from false to true.
+- **Fixed: package files in a snapshot of another OS were reported.** For another OS on the same disk (for example Kali seen from Mint), the package is not installed on the running system, so the "still the package's file" check did not work. When a file in the snapshot matches the checksum dpkg recorded in the snapshot's `var/lib/dpkg/info/*.md5sums`, it is treated as the package's file. A file with no record, or with different content, is reported as before.
+- **Fixed: dpkg's own record files were reported.** `.list`, `.md5sums`, `.conffiles` and `.triggers` in `/var/lib/dpkg/info` (writable only by root, text only) are treated like package files. The `.list` of a penetration-test package, a list of attack file names, matched a ClamAV signature.
+- **Fixed: the same detection was notified twice by USB and Timeshift scans.** The log audit is told when the ClamAV FOUND line is read (it used to be told when the scan ended, so the log audit notified "N clamd detections" first).
+- **Fixed: the name of Apple's push relay (`webcourier-vs.push-apple.com.akadns.net`) was flagged as brand impersonation.** The name is used for Apple push, web notifications and passkeys. Similar names under other domains are still flagged.
+- **Fixed: the `&` in package descriptions is now `and`.** The update manager showed `&amp;`.
+- **Improved: when the Timeshift scan does not use its list that leaves out hard-link aliases, the reason is logged.** The list is not made when there are more than 3 million names, walking takes more than 10 minutes, a name has a newline, or aliases are under 10% (a report: a region of about 690 GiB and 8 snapshots took 34 minutes). The limit was not raised, because memory could reach several GB.
+- **Improved: the kernel memory-protection writes (`suid_dumpable`, `protected_regular`, `protected_fifos`, `ptrace_scope`) are all tried even if an earlier write fails.** Before, the first failure stopped the rest, and one setting missing on that kernel left `ptrace_scope` unset.
+- **Added: log deletion detection now keeps hashes of the first 4096 bytes and of the last 4096 bytes of the previous check for append-only logs without a ledger (`auth.log`, `secure`, `messages`, `syslog`, `kern.log`, `cron`, `dpkg.log`, `dnf.log` and others); the contents are not stored.** A log that was emptied in the same file and rewritten larger than before only looked as if it had grown when compared by size. It is now reported as rewritten. A rewrite while the daemon was stopped is found at the first check after it restarts. A change that a logrotate rotation explains is not reported. `lastlog`, `wtmp` and `btmp` (which have a ledger) and shell history are not covered. An old state file without hashes is read without a false report, and hashes are stored from the next check.
+- **Known limits:** log rewriting is checked by the first 4096 bytes and the last 4096 bytes of the previous check. A change only in the middle, with those two places the same, is not seen. `wtmp` and `btmp` are covered whole by their ledger. It was measured on one AlmaLinux 9 VM (SELinux Enforcing); `rsyslog` on Debian and Ubuntu was not measured on a real machine.
+- **Known limits:** for the 34-minute Timeshift report, only the reason the list was not used is now logged. A real machine's log is needed to find the cause.
+- Verification: log rewrite detection had 0 false reports in 29 scenes on the real daemon's check on an AlmaLinux 9 VM, and detected every case of emptying and rewriting larger (3 times while the daemon was stopped, once while it ran; 1 to 13 seconds). `cargo test --workspace` in a container passed 7,328 tests with 0 failures.
+
 ### 2.7.1
 
 This release fixes machines with no screen where a person who installed over ssh could not log in again after logging out.
@@ -307,7 +324,17 @@ Running the investigation agent as a dedicated ordinary account is now the defau
 - Documentation: FAQ Q28, §10.1 of the Server manual and the MCP setup page now cover the account, the tool, the login and what an ordinary user cannot see (10 languages).
 - Verification: in a root container with a stand-in agent, the whole wizard run, the account creation, the copy, the detection of a missing login, the login, the re-check and the exit codes of `login` and `test` were checked. The 9 new unit tests and the 10-language table checks pass. **Not run: the copy and the login with the real agy, Claude Code, Codex CLI and OpenCode, and the actions on the Server screen.**
 
-### 2.3.1
+### 2.3.2
+
+This release fixes the false detection of Apple's push relay name as brand impersonation and the injection notice raised at every test run.
+
+- **Fixed: the link safety check flagged `webcourier-vs.push-apple.com.akadns.net` (used for Apple push, web notifications and passkeys) as "suspected brand impersonation".** The check raises a suspicion when a brand word is in the subdomain part and not in the real name. `push-apple.com.akadns.net` is now excluded as the brand's own place. The same word under a name that anyone can register is still found. It is the same fix as Linux 2.7.2.
+- **Fixed: running `xcodebuild test` under `/tmp` raised "library injection by DYLD_INSERT_LIBRARIES was detected" every time.** The test executable was reported by its real path (`/private/tmp/...`) while the injected library path was written through the link (`/tmp/...`). They are the same file, but as strings they did not match, so the library was not trusted. Both paths are now compared in the same form. A file with the same name in another place under `/tmp` is still detected.
+- **Improved: the Xcode chosen with `xcode-select -s` is trusted for injected libraries wherever it is installed.** An Xcode named `Xcode-beta.app`, one in a home folder or one on another disk no longer raises a notice at every test run. The link `/var/db/xcode_select_link` (only root can change it) is read, and it is used only when it names `<name>.app/Contents/Developer` or the Command Line Tools folder. A link to a person's folder or a plain folder is not made a trusted place.
+- The Endpoint Security extension and the LinkFilter are unchanged (this release does not replace the extensions or ask for approval again).
+- Verification: `xcodebuild test` at the release head passed 5,135 tests with 0 failures. A test for this name was added to `LinkSafetyAuditorTests` (35 tests pass).
+
+## 2.3.1
 
 A small follow-up: a web shell found by the File Scan Guard is handed to the investigation agent too.
 
