@@ -15,6 +15,22 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.7.3
+
+This release fixes, at the root, the false detection of Microsoft and Apple delivery-network names by reading DNS responses, and fixes kernel protections that were not applied in some cases.
+
+- **Improved: the notice for opening a decoy credential file now says that a file-choosing dialog may open the contents of the files in a folder to find their types (10 languages).** It also says how to check: open the dialog again on the same folder and see whether the same notice appears. The notice is not suppressed.
+- **Fixed: `&` in the description of the Server deb is now `and`.** The update manager showed it as `&amp;`. The Client deb was fixed in 2.7.2; the Server deb still had the same `&`.
+- **Fixed: the kernel protections (Yama `ptrace_scope` and sysctl) are now also applied for a protection level chosen by hand (a manual override) and when that override expires.** Before, they were applied only on an automatic switch. After choosing "trusted (Open)" by hand, the kernel protections were never applied at start, and `ptrace_scope` could stay at 0. The application is one function, called from the three places: automatic switch, manual override, expiry of the override.
+- **Fixed: the USB scan no longer scans the same disk again after a reboot.** The "once a week" record (disk UUID and time) was kept only in memory and was lost at reboot. It is now saved to `/var/lib/roamswitch/usb_backup_scanned.json` and read back. Records older than a week are dropped, and a time in the future does not count as scanned.
+- **Fixed: dpkg record files inside a Timeshift snapshot (`.list` and `.md5sums` in `var/lib/dpkg/info`) are no longer reported.** This applies when they are text files in a place only root can write. The 2.7.2 check worked only for `/var/lib/dpkg/info` of the running system.
+- **Improved: when a list could not be made and the whole area was scanned instead, the reason (the entry limit, the time limit, or a name with a newline) is now logged separately.**
+- **Fixed: `teams-cloud-microsoft.s-0005.dual-s-msedge.net`, seen during a Teams meeting, was reported as a look-alike name.** The Microsoft delivery-network domain (`dual-s-msedge.net`) is now treated as official. The same word under a name anyone can register is still detected.
+- **Fixed, at the root: names of Microsoft and Apple delivery networks (under `akadns.net`, `dual-s-msedge.net`, `aaplimg.com` and others) were reported as brand impersonation.** Adding names one by one would never end. Link Guard now remembers the CNAME target in the DNS response for an official name, for the TTL of that response (60 seconds to 1 hour), and does not treat it as suspicious. It uses only responses to questions this machine sent. Places where cloud customers choose the name (`windows.net`, `amazonaws.com` and others) are not used as a source. A fake name such as `login-microsoft.example.net` appears in no response for an official name, so it is detected as before. A rule that reads incoming UDP port 53 responses was added to Link Guard's nft table (it lets traffic through while the daemon is stopped). `cloud.microsoft` and `aaplimg.com` were also added to the official domains.
+- **Known limits:** responses over DNS over HTTPS, DNS over TLS and TCP are not seen. In that case the judgment is the same as before.
+- **Fixed: the log audit reported twice a detection that our own scan had already reported during a disk scan, when it later read the clamd line.** The time during which a signature reported by our own scan covers the same clamd line is now 2 hours instead of 30 minutes. A disk scan can take up to 40 minutes, and the audit reads the lines afterward. Whether this is the only cause has not been checked, because the real log was not seen.
+- Verification: `cargo test --workspace` in a container passed 7,349 tests with 0 failures. The DNS-response mechanism was tested with fake responses, a different ID, a different name, a late response and broken packets, and the rule was loaded into nft. **Not checked: the notice that a real file-choosing dialog raises on a real Ubuntu 24.04 desktop.**
+
 ### 2.7.2
 
 This release fixes false detections around Timeshift snapshots and adds detection of rewritten logs.
@@ -1077,6 +1093,22 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 
 ## RoamSwitch for Mac
 
+## 2.3.3
+
+This release fixes false detections of log rotation and other problems that kept appearing in the released version.
+
+- **Fixed: every time `newsyslog` compressed a log, "a log or history was deleted" (deletion of `/private/var/log/wifi.log.0`) was reported.** `newsyslog` compresses an old log with `bzip2` and removes the original file. The guard asked the system for the path of the parent of `bzip2` to check that it was `newsyslog`. `newsyslog` ends as soon as the last `bzip2` ends, so by the time the app saw the event the system could no longer tell, and the normal rotation was seen as a deletion. The guard now asks the ES process table first, which remembers parents that have ended, and asks the system only when the table does not know. A parent from the table counts only when it is an Apple program. When another program runs `bzip2` and deletes, it is still reported.
+- **Fixed: the request to activate the ES extension is no longer sent again after the extension is active.** The USB storage guard and others sent a request at every periodic evaluation, 642 times an hour (about once every 5.6 seconds) on a real Mac, and the system read the code signature again each time. After activation, no request is sent while the extension reports its state; only when it does not report, a request is sent at least 10 minutes after the previous one. The first request after launch (which brings in a new version) is sent as before.
+- **Fixed: official sites under a country-code domain (`screen.rakuten.co.jp`, `jobs.amazon.co.za` and others) were reported as "brand impersonation".** The Mac took the registered name to be "the last two labels", so names under `co.jp` and `co.uk` were not handled correctly. A brand word placed under a name registered by someone else (such as `amazon.verify-account.example.co.jp`) is still detected.
+- **Fixed: `teams-cloud-microsoft.s-0005.dual-s-msedge.net`, seen during a Teams meeting, was reported as brand impersonation.** The Microsoft delivery-network domain (`dual-s-msedge.net`) is now treated as official.
+- **Improved: showing a folder that holds a decoy credential file in a file-choosing panel no longer raises a notice.** The panel service opens the files in a folder to find their types. It is exempt only when it is the Apple program at its fixed path (a copy, or the same name elsewhere, is not exempt). The panel returns only the URL of the chosen file, never the contents.
+- **Improved: the decoy notice now says that Quick Look previews and thumbnails may open the contents of a file, and how to check (10 languages).** Quick Look is not exempt.
+- **Fixed: in the link protection (LinkFilter), names under a brand's own domain were paused as "suspected brand impersonation".** The cause was a name with both a brand name and a word such as "service" in its first label (`applepay-ingestionservice-ext.apple.com`, a real Apple Pay host, for example). Names under domains confirmed to belong to the brand (including `googleadservices.com`, `googletagservices.com`, `applemediaservices.com`, `amazonwebservices.com` and `aaplimg.com`) are no longer suspected. Places where cloud customers choose the name (`azureedge.net`, `amazonaws.com` and others) are still checked as the customer's, even under an official domain. A brand word placed under a name registered by someone else is still checked. The homograph judgment is unchanged.
+- This release replaces the LinkFilter extension (its version was raised from 62 to 63). The ES extension is unchanged.
+- **Known limits:** replacing the LinkFilter extension may show a re-approval screen in System Settings in some environments. It did not in a developer-mode VM. It has not been checked on a real Mac in a normal state.
+- **Known limits:** opening a decoy file with Quick Look raises a notice (it is not exempt). Other readers (browsers, editors, builds) have not been measured.
+- Verification: `xcodebuild test` at the release head passed 5,149 tests with 0 failures. Tests were added to `ESGuardCredentialAndLogTests` for finding the parent path after `newsyslog` has ended, for not counting a parent that is not an Apple program, and for asking the system when the table does not know. **Not checked: whether the notice appears after the fix at the time a real rotation happens.**
+
 ## 2.3.2
 
 This release fixes the false detection of Apple's push relay name as brand impersonation and the injection notice raised at every test run.
@@ -1696,6 +1728,16 @@ plus detection of new devices and spoofing on the LAN. Still under
 development — see
 <https://lafine.net/roamswitch-sensor-manual.html> for current status and
 setup instructions.
+
+### 1.0.11
+
+This release makes the build pass against the changed roamswitch-core, and fixes a vulnerable dependency and how the package description is shown.
+
+- **Fixed: the two fields added to roamswitch-core's `UpdateComponents` (`callback_domains`, `upstream_advisories`) are now filled in.** Without them `sensor-daemon` did not build. The Sensor fetches only `active_vuln_cve_map`, so the new fields are off.
+- **Fixed: the dependency `url` was raised to 2.5.9 (RUSTSEC-2026-0592, a stack overflow in `Url::origin()` on nested `blob:` URLs).** The dependency vulnerability check (`cargo audit`) was failing on it.
+- **Fixed: `&` in the package description is now `and`.** The update manager showed it as `&amp;`.
+- **Fixed: the no-login check test now passes on a machine that runs other services, such as Ollama or CUPS.** The test scans the whole loopback, so checks also ran on ports other than 6379 and the count did not match (a test-only change; behavior is unchanged).
+- Verification: the workspace tests passed, 979 tests with 0 failures (Docker, with the latest roamswitch-linux core beside it). The CI that builds the deb and rpm for amd64 and arm64 also passed (arm64 is cross-built on amd64).
 
 ### 1.0.10
 
