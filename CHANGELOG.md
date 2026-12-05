@@ -17,11 +17,16 @@ The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 
 ### 2.8.1
 
-A release that fixes the detection of a miner's name that appears only as text in data, and a threat feed entry that blocked the entrance of a public CDN.
+A release that fixes the detection of a miner's name that appears only as text in data, the threat feed blocking the entrance of a public CDN, and a daily notice for vulnerabilities that have no fix. It also adds a malicious-IP block section to the Client's screen.
 
 - **Fixed: the YARA rule Linux_Miner_Kinsing_Dropper fired on data that only contains a malware name as text (a shell history, the data of a browser or an app, a line copied to the clipboard).** Opening a history file or copying the name while investigating an infection raised a confirmation dialog each time. Detection of things that can run is unchanged.
 - **Fixed: the notice for a quarantined data file said "blocked execution in the kernel layer and quarantined it".** For a file that cannot run, the notice now says only that a dangerous string was found and the file was moved to the quarantine vault, and does not say that execution was blocked. The text is provided in 10 languages.
 - **Fixed: the threat feed blocked the entrance of a public CDN that many sites load, such as cdn.ampproject.org (Google AMP's delivery origin).** Only the name of the entrance is left out; a subdomain under it that an upstream list names as malicious stays blocked. Each time the feed is built, RoamSwitch checks that a name that should have been left out is not in the finished feed. The exclusion is delivered as feed data, so it takes effect separately from a version update.
+- **Fixed: for a vulnerability (CVE) that the distribution has not fixed, RoamSwitch told you every day to update, though updating cannot fix it.** A vulnerability with no fix is no longer in the notice; it stays in the diagnostic item and the history, and the diagnostic score is unchanged. Only a vulnerability known to be exploited (KEV) gets a separate notice that does not ask you to update, once for each CVE. Right after you update to this version, the ones that already exist are notified once. Several newly found ones are combined into a single notice.
+- **Fixed: the real-time scan queue overflowed less often.** When writes to the same file continue (for example a mail client rewriting its index file), they are combined in the waiting queue into the latest one, which is scanned once.
+- **Fixed: addressed the "protection is not responding" notice that could appear after waking from sleep.** With many downloaded files, one pass of the automatic scan took long and was judged as not responding. The scan now reports that it is running after each file. Detection of a scan that has actually stopped is unchanged. If the notice still appears with this version, please tell us.
+- **Changed: when the malicious-IP list has 0 entries, the log and the screen now say "no list is given".** RoamSwitch does not ship a list of IPs. On the Server, you write URLs in the setting egress_ip_feed_urls and RoamSwitch fetches them and starts blocking (10 languages).
+- **Added: the Client's "Link Guard" tab has a "Malicious-IP block (outgoing traffic)" section.** You can turn the block on or off, see the number of entries loaded, and add or remove source URLs (https only, up to 8). The on/off takes effect within 5 minutes, and an added URL from the next fetch (once a day). The fetch runs only while automatic updates are on.
 
 ### 2.8.0
 
