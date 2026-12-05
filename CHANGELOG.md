@@ -15,6 +15,17 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.2
+
+A release that fixes mistakes in the Server diagnostics and changes how the Web guard treats shared addresses. It also removes the nominal Server memory and CPU figures, which did not match measurements.
+
+- **Fixed: the Web access guard warned "a web server is running but its access log is not followed" when there was no web server.** When only tailscaled listens on 443, as with tailscale serve, it is no longer taken for a web server.
+- **Fixed: a read-only relay such as docker-socket-proxy got the same warning as a direct mount of the Docker socket.** It passes only when the image name and the environment variables (POST=0 and others) confirm that write permissions are restricted. One that cannot be confirmed still fails, and the notice asks you to check that write permissions are restricted.
+- **Fixed: the Alpine vulnerability map was reported as "not installed".** The map is distributed every day, but the Server's default does not receive it (package_cve_map_languages_enabled is false). With no container based on Alpine, the item is now "not applicable"; with one, it names the setting and how to fix it.
+- **Changed: the Web guard now blocks a shared address that several people use for only 24 hours when it sends a URL that is used only for attacks.** It was not blocked before. To avoid catching others, the block is kept to 24 hours and is renewed for as long as the attack continues. You can change it with shared_ban_secs in web_guard.conf (default 86400; 0 keeps the old behavior of not blocking). A detection decided by counts still does not block a shared address.
+- **Changed: the nominal Server memory and CPU figures (20-30 MB, under 0.1%) are removed from the manual and the license screen.** They were a design target, not a measurement. Usage varies with the protections you turn on, the number of files watched and the amount of data loaded.
+- **Fixed: the description of attack_ban_secs in the Server TUI (10 languages) said "default 24 hours", and the description of shared addresses in web-guard-check did not match what the guard does.** Both now match the actual behavior.
+
 ### 2.8.1
 
 A release that fixes the detection of a miner's name that appears only as text in data, the threat feed blocking the entrance of a public CDN, and a daily notice for vulnerabilities that have no fix. It also adds a malicious-IP block section to the Client's screen.
