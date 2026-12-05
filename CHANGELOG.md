@@ -15,6 +15,14 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.1
+
+A release that fixes the detection of a miner's name that appears only as text in data, and a threat feed entry that blocked the entrance of a public CDN.
+
+- **Fixed: the YARA rule Linux_Miner_Kinsing_Dropper fired on data that only contains a malware name as text (a shell history, the data of a browser or an app, a line copied to the clipboard).** Opening a history file or copying the name while investigating an infection raised a confirmation dialog each time. Detection of things that can run is unchanged.
+- **Fixed: the notice for a quarantined data file said "blocked execution in the kernel layer and quarantined it".** For a file that cannot run, the notice now says only that a dangerous string was found and the file was moved to the quarantine vault, and does not say that execution was blocked. The text is provided in 10 languages.
+- **Fixed: the threat feed blocked the entrance of a public CDN that many sites load, such as cdn.ampproject.org (Google AMP's delivery origin).** Only the name of the entrance is left out; a subdomain under it that an upstream list names as malicious stays blocked. Each time the feed is built, RoamSwitch checks that a name that should have been left out is not in the finished feed. The exclusion is delivered as feed data, so it takes effect separately from a version update.
+
 ### 2.8.0
 
 A release that adds a freeze of the process that runs code placed by an attacker, the pre-write backup, changed lines in the FIM and persistence notices, and Balanced protection that no longer answers ping. It also fixes the FIM, the USB scan, the log audit notices, the Server install on EL9 and the SSH decoy key under SELinux.
