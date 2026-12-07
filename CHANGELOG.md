@@ -15,6 +15,17 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.3
+
+A release that addresses false Kinsing detections on plain-text data, the tray icon disappearing after an upgrade, and existing files being recorded again on every startup. It also adds link redirect tracing and email safety checks.
+
+- **Fixed: the YARA rule Linux_Miner_Kinsing_Dropper fired on non-executable data such as browser storage and exported notification-history CSVs.** The whole rule now applies only where something can run (programs, scripts, or copied command lines), and CSV files are treated as plain-text data. Detection of things that can run is unchanged.
+- **Fixed: addressed the system tray icon sometimes disappearing after a package upgrade.** Instead of spawning a separate child process and exiting, the app now replaces its own process directly with the new binary. When updated in the background while hidden in the tray, it restarts without opening the window. If the icon still disappears with this version, please tell us.
+- **Fixed: existing packages such as `.deb` files already sitting in Downloads were recorded as "downloaded" in notification history on every startup.** The guard now persists the state of scanned files and skips unchanged files across restarts. Malware scanning still runs as before on newly arrived or modified files.
+- **Added: link-safety checks now trace redirects (with protection against connecting to private addresses) and show unverified status and risk level.**
+- **Added: email address safety audit.** Checks the domain's MX, SPF, and DMARC DNS records.
+- **Fixed: the Web guard now handles schemeless Referer headers properly, and the reconnaissance summary notice order is aligned across all 10 languages.**
+
 ### 2.8.2
 
 A release that fixes mistakes in the Server diagnostics and changes how the Web guard treats shared addresses. It also removes the nominal Server memory and CPU figures, which did not match measurements.
