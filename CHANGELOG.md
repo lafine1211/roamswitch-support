@@ -6,7 +6,7 @@ All notable user‑facing changes to RoamSwitch. The Mac
 edition and the Linux edition (a separate series) are versioned
 independently. Older releases are summarized in ranges.
 
-Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#roamswitch-for-mac) | [RoamSwitch Sensor](#roamswitch-sensor) | [AccessScope](#accessscope) | [PathScope](#pathscope) | [PersonalSOC](#personalsoc)
+Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#roamswitch-for-mac) | [RoamSwitch Sensor](#roamswitch-sensor) | [AccessScope](#accessscope) | [PathScope](#pathscope) | [PersonalSOC](#personalsoc) | [PulseGuard](#pulseguard)
 
 ---
 
@@ -2361,3 +2361,19 @@ The contents of these releases, grouped by theme. The full text of each entry is
 - (0.2.0) **Added: the values the LLM writes are checked against what it was given.** An IP address, domain, CVE ID or hash in the report or the hypotheses that appears nowhere in the log text, the analysis summary or the tool results is listed in the report under "Values not found in the collected material", as a possible invention. Only the strings are compared; the LLM is not asked.
 - (0.2.0) **Added: the report ends with an appendix of the investigation results exactly as they were given to the LLM** (secrets masked, hidden characters removed), so a reviewer can read what the LLM read.
 - **Fixed: `--llm` with a file now prints the detections first** (`personalsoc sshd <file> --llm name` and the like). Before, it printed only the LLM's draft, although its heading says to check the facts in the detections above. Now it prints the same detections as without `--llm`, then the draft and the list of values not in the collected material. The detections stay even if the LLM fails. (0.2.2)
+
+---
+
+## PulseGuard
+
+Hardware predictive care and autonomous data evacuation tool for Linux (`amd64` / `arm64`). Distributed at <https://lafine.net/linux/dl/pulseguard/>.
+
+### 0.1.0
+
+Initial release of PulseGuard — a lightweight Linux hardware predictive care and autonomous data evacuation daemon (`pulseguardd`) with CUI / TUI (`pulseguard` / `pulseguard-tui`) and GTK3 GUI + tray app (`pulseguard-app`).
+
+- **Added: hardware predictive care daemon (`pulseguardd`).** Monitors NVMe/SATA SMART wear level, 24h rolling media/reallocated error deltas (`/var/lib/pulseguard/history.json`), drive temperature, battery health, voltage drop, AC power loss, CPU temperature, and cooling fan stall (`fan*_input` at 0 RPM), evaluated with a penalty-based `HealthScore` (0–100, 3-minute sustain, 10-minute hysteresis recovery).
+- **Added: autonomous mitigation and emergency evacuation.** On `DEGRADED`, locks battery charge threshold to 80% and switches the CPU governor to `powersave` (auto-restored on recovery). On `CRITICAL`, disables non-zram swap (`swapoff`) and runs `rsync` emergency evacuation (`--delete` strictly prohibited, append & update only). Supports native D-Bus notifications (`notify-send` fallback) and the `org.pulseguard.Daemon.StateChanged` signal.
+- **Added: loose-coupled RoamSwitch integration.** Exposes atomic `/run/pulseguard/status.json` (`0644` on tmpfs, `schema_version: "1.0"`) for Node Admission Control when installed alongside RoamSwitch.
+- **Added: 3-mode UI, 10-language support, and update checks.** Includes headless CUI/TUI (`ratatui`, `/run/pulseguard/control.sock` with `SO_PEERCRED` auth), RoamSwitch Linux–aligned GTK 3.24 GUI (9 tabs + `ksni` tray), 10 languages + `system` default (`ja`, `en`, `zh-Hans`, `zh-Hant`, `ko`, `de`, `fr`, `es`, `it`, `pt-PT`), and manual update checks against `https://lafine.net/linux/dl/pulseguard/latest.json`.
+- **Distribution**: `amd64` and `arm64` `.deb` packages, `.tar.gz` archives (`.sha256`), and AUR `PKGBUILD` built on Debian 12 (`bookworm`, `glibc >= 2.34`) are published at <https://lafine.net/linux/dl/pulseguard/>.
