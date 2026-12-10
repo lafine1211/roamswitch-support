@@ -15,6 +15,20 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.6
+
+A release that adds domain names to the periodic-traffic exceptions and the adder, reason and date to their list, and splits the Tailscale ACL display by source set. It also fixes the exception list of the MCP when called as root, the record of skipped credential-read notices, and the wording of the first-run registration screen.
+
+- **Added: the destination of a periodic-traffic exception can now be a domain name.** The name is looked up again regularly. The reason shown when a domain-name entry is refused now appears in the display language. The guidance for `add` moved to the periodic-traffic exceptions.
+- **Added: the list of periodic-traffic exceptions now shows the account that added each entry, the reason given when it was added, and the date.** More than one account can add exceptions, so you can check afterwards who added what, and when and why.
+- **Fixed: in the Tailscale exposure check, ports whose allowed sources are equally many but not the same are now shown in separate sentences.** It used to say "TCP 22, 139, 445 are limited to 3 sources" in one sentence, which read as one set of 3 machines. It now says "TCP 22 is limited to 3 sources" and "TCP 139, 445 is limited to a different set of 3 sources". Whether the check needs action is decided as before.
+- **Fixed: the text and the button of "register the current network" in the first-run wizard now describe what they register, standard protection (Balanced).** They used to say "register as trusted (Open)", but the level they register is standard protection. The level they register is unchanged. To make it trusted (Open), press Home again later in the Network tab.
+- **Added: when repeated reads of a credential file are not notified again within the 600-second window, the number of skipped reads is written to the journal when the window ends.** One line gives the program, the file, the count and the window in seconds. Notifications are unchanged.
+- **Fixed: the MCP, when called as root, now returns the exceptions list of the credential-access watch and whether it is on from the configuration file the daemon reads.** It used to read root's HOME (`/root`), which has no settings, so the list was always empty.
+- **Fixed: while a read-only check runs, the clock mark of the periodic-traffic exceptions is not written.** The state folder is not created when it does not exist.
+- **Fixed: the descriptions of the MCP `get_ransomware_entropy_guard_status` and the CLI `frozen` help now match what happens.** On the Client, the ransomware detection does not freeze the writer by default; it freezes the process only when the code behind the process that rewrote files was recently placed outside any package, in a temporary folder, the Downloads folder and the like. In the MCP, `freezesOnDetection` is true and the condition is in `freezeCondition`.
+- **Fixed (release process): the safety guard of the `lafine.net/linux/dl` sync no longer stops on the cleanup of old tarballs.** After the 2.8.4 release stopped, the cleanup in the 2.8.5 release exceeded half of the files and stopped.
+
 ### 2.8.5
 
 A release that fixes the app becoming unresponsive after waking from sleep, a miss after the fanotify queue overflows, and a gap in credential watching. Log-clearing detection now also covers mail server logs.
@@ -973,6 +987,19 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 
 ---
 ## RoamSwitch for Mac
+
+## 2.4.1
+
+A release that hardens the link guard extension and the firewall rules, and makes the wording of the first-run registration screen match what it does.
+
+- **Fixed: the link guard extension no longer holds up connection decisions while it re-reads the feed.** The re-read now runs outside the lock and the finished table is swapped in. Decisions were made to wait during a re-read. What you see does not change.
+- **Fixed: on macOS 15 and later, the link guard extension reads the destination of a connection from the newer source (`remoteFlowEndpoint`).** This reduces mix-ups of the destination. Behavior on macOS 14 and earlier does not change.
+- **Fixed: turning on the firewall (pf) now uses a reference-counted token (`pfctl -E`).** The token is returned with `-X` when the rules are removed, so pf used by other apps is no longer switched off with ours.
+- **Fixed: the boot-time block now checks the pf rules again after the app starts, and puts them back if the system's pf load has overwritten them.** This keeps protection from coming off without notice after a restart or a network change.
+- **Fixed: the wording of the first-run "where you are now" registration screen (10 languages) now matches the level it registers (standard protection).** The title said "register as trusted" and the text said "sharing and other features stay on", but the level it registers is standard protection. The level it registers is unchanged.
+- **Added: the stopped-notices lists for periodic traffic and browser credential access now show, for each entry, the date it was added and how it was stopped (a notice button, or typed in).** `userExclusions` in the MCP `get_guard_status` also carries the new `source` field (read only). Older entries show the date only.
+- **Added: when repeated reads of a credential file by the same program are not notified again within the 10-minute window, the number of skipped reads is now written to the log with the program, the file path and the count.** Notifications themselves are unchanged. The content of the file is not recorded.
+- **Fixed: the description of the MCP `run_active_vuln_scan` now matches the addition of `audit_url_safety`.** The tools that can reach an external server are `run_npm_audit_signatures` and, when the user turns on its network checks, `audit_url_safety`.
 
 ## 2.4.0
 
