@@ -1005,7 +1005,7 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 This release reduces the cases where the ransomware detection counts an operation of a trusted program on a file as the removal of an original file.
 
 - **Fixed: a trusted program (such as `cp` or `ditto`) that only renamed an original file to a free name in the same folder could be counted as removing the original, and detected.** When the destination has no existing file and the rename is to a free name, it is no longer counted. A move to another folder, `rm`, and overwriting an existing file are counted as before.
-- **Fixed: an operation that makes a copy with the same content and then removes the original, such as `cp f f.old && rm f`, could be counted as replacing the original with an encrypted file.** When the copy is confirmed to have the same content as the original, the removal of that original is no longer counted. When the content differs or cannot be confirmed, it is counted as before. If the copy is removed after it was confirmed, the removal of that original is counted again. The Endpoint Security extension does not change.
+- **Fixed: an operation that makes a copy with the same content and then removes the original, such as `cp f f.old && rm f`, could be counted as replacing the original with an encrypted file.** When the copy is confirmed to have the same content as the original, the removal of that original is no longer counted. When the content differs or cannot be confirmed (including operations too fast for the check to finish), it is counted as before. If the copy is removed after it was confirmed, the removal of that original is counted again. The Endpoint Security extension does not change.
 
 ## 2.4.1
 
