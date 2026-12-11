@@ -15,6 +15,14 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.7
+
+A release that fixes a false high-level detection, adds a setting to stop the eBPF runtime guard notice on Servers without Falco and Tetragon, and stops notifying about audit port scans requested through a paired Sensor.
+
+- **Fixed: a false high-level detection raised by some operations, such as those started through pkexec, is gone.** It could lower the protection of a trusted network without anyone intending it.
+- **Added (Server): the setting `ebpf_agent_expected` (default `true`) in `server.conf`.** If you run without Falco and Tetragon, set it to `false` to stop the notification "The eBPF runtime guard is not running", which was sent every 24 hours. The audit item still fails, and no restart is needed.
+- **Changed: a port scan caused by an audit that you asked a paired Sensor to run is now recorded in the history only, with no notification (Client and Server).** A scan from a spoofed source address is notified as before.
+
 ### 2.8.6
 
 A release that adds domain names to the periodic-traffic exceptions and the adder, reason and date to their list, splits the Tailscale ACL display by source set, and lets the Server notification webhook send plain text. It also fixes the exception list of the MCP when called as root, the record of skipped credential-read notices, and the wording of the first-run registration screen.
