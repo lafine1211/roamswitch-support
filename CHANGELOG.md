@@ -1002,10 +1002,12 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 
 ## 2.4.2
 
-This release reduces the cases where the ransomware detection counts an operation of a trusted program on a file as the removal of an original file.
+This release reduces the cases where the ransomware detection counts an operation of a trusted program on a file as the removal of an original file, and fixes false notices of the log watch and the credential-file watch.
 
 - **Fixed: a trusted program (such as `cp` or `ditto`) that only renamed an original file to a free name in the same folder could be counted as removing the original, and detected.** When the destination has no existing file and the rename is to a free name, it is no longer counted. A move to another folder, `rm`, and overwriting an existing file are counted as before.
 - **Fixed: an operation that makes a copy with the same content and then removes the original, such as `cp f f.old && rm f`, could be counted as replacing the original with an encrypted file.** When the copy is confirmed to have the same content as the original, the removal of that original is no longer counted. When the content differs or cannot be confirmed (including operations too fast for the check to finish), it is counted as before. If the copy is removed after it was confirmed, the removal of that original is counted again. The Endpoint Security extension does not change.
+- **Fixed: the log watch could report a log rotated by the system as a deleted log.** When macOS compressed `wifi.log.0` or a similar log with `bzip2` or `gzip` and removed the original, the program that started the rotation had already ended and could not be checked, so "a log or history was deleted" was shown. When the compressed file is left next to it, the log is kept, so it is no longer counted as a deletion.
+- **Fixed: the credential-file watch could report `gcloud`, which runs on Homebrew's Python, as an unfamiliar program.** The program's file name is `Python` with a capital letter, which was not accepted as a reader. The name is now compared without regard to case, and only the real Python that Homebrew installed is treated like `python3` was before. A one-line piece of code passed with `-c` is still not accepted.
 
 ## 2.4.1
 
