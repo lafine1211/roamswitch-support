@@ -1631,6 +1631,7 @@ This release adds Telegram as a notification destination and keeps devices that 
 - **Added: offline random-MAC devices are removed from the list after 24 hours.** When a phone or similar changes its private Wi-Fi address, the device under the old address stayed in the list as offline. `retention.random_mac_stale_hours` (default 24; 0 treats them like other devices) changes the time. Devices with a note are kept. The TUI network map folds offline random-MAC devices without a note and shows their count below the frame; `h` toggles them.
 - **Changed: an offline device whose last IP is now used by another device is removed from the list.** When the router handed that IP to another device, two rows with the same IP were shown. Devices with a note are kept. How new devices are notified does not change.
 - **Fixed: `config set` now stores a value that looks like a number (such as the chat ID `-100123`) as is in a string setting.** It used to be refused as the wrong type.
+- **Fixed: the dependency `serde_json` was raised to 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659).** The dependency vulnerability check (`cargo audit`) was failing on them. It is the same version as roamswitch-linux.
 - Verification: the workspace tests passed, 986 tests with 0 failures (Docker, with the roamswitch-linux 2.8.7 core beside it). A Telegram message sent from a real Sensor was received.
 
 ### 1.0.11
