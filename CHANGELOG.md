@@ -1623,6 +1623,16 @@ development — see
 <https://lafine.net/roamswitch-sensor-manual.html> for current status and
 setup instructions.
 
+### 1.0.12
+
+This release adds Telegram as a notification destination and keeps devices that are no longer in use out of the network map.
+
+- **Added: notifications can be sent to Telegram.** Set `notify.telegram.bot_token` and `notify.telegram.chat_id`, and the bot sends notifications to that chat, in the same form as Server Edition. Only a token in the form BotFather issues is accepted. Non-admin readers see `***`, and the value is not kept in the operation log. Changing only the chat ID clears the token, as in Server Edition. The TUI settings screen can set it too, with the token typed in masked. It also shows in the notification destinations of `status`.
+- **Added: offline random-MAC devices are removed from the list after 24 hours.** When a phone or similar changes its private Wi-Fi address, the device under the old address stayed in the list as offline. `retention.random_mac_stale_hours` (default 24; 0 treats them like other devices) changes the time. Devices with a note are kept. The TUI network map folds offline random-MAC devices without a note and shows their count below the frame; `h` toggles them.
+- **Changed: an offline device whose last IP is now used by another device is removed from the list.** When the router handed that IP to another device, two rows with the same IP were shown. Devices with a note are kept. How new devices are notified does not change.
+- **Fixed: `config set` now stores a value that looks like a number (such as the chat ID `-100123`) as is in a string setting.** It used to be refused as the wrong type.
+- Verification: the workspace tests passed, 986 tests with 0 failures (Docker, with the roamswitch-linux 2.8.7 core beside it). A Telegram message sent from a real Sensor was received.
+
 ### 1.0.11
 
 This release makes the build pass against the changed roamswitch-core, and fixes a vulnerable dependency and how the package description is shown.
