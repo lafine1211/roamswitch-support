@@ -1651,6 +1651,19 @@ development — see
 <https://lafine.net/roamswitch-sensor-manual.html> for current status and
 setup instructions.
 
+### 1.0.12
+
+This release adds Telegram as a notification destination and keeps devices that are no longer in use out of the network map.
+
+- **Added: notifications can be sent to Telegram.** Set `notify.telegram.bot_token` and `notify.telegram.chat_id`, and the bot sends notifications to that chat, in the same form as Server Edition. Only a token in the form BotFather issues is accepted. Non-admin readers see `***`, and the value is not kept in the operation log. Changing only the chat ID clears the token, as in Server Edition. The TUI settings screen can set it too, with the token typed in masked. It also shows in the notification destinations of `status`.
+- **Added: the webhook body can be sent as plain text (`notify.webhook_format`).** Set to `text`, only the notification text is sent, as plain text (`text/plain`). A receiver that shows the body as it is, such as ntfy, used to show the JSON. The default `json` is unchanged. It is the same as Server Edition's `webhook_format`. The TUI settings screen can set it too.
+- **Added: offline random-MAC devices are removed from the list after 24 hours.** When a phone or similar changes its private Wi-Fi address, the device under the old address stayed in the list as offline. `retention.random_mac_stale_hours` (default 24; 0 treats them like other devices) changes the time. Devices with a note are kept. The TUI network map folds offline random-MAC devices without a note and shows their count below the frame; `h` toggles them.
+- **Changed: an offline device whose last IP is now used by another device is removed from the list.** When the router handed that IP to another device, two rows with the same IP were shown. Devices with a note are kept. How new devices are notified does not change.
+- **Changed: a device seen on the LAN before is no longer notified as a new device when it connects again.** The ARP table was compared by IP with the previous reading only, so each time a device without a note came back after being switched off, it was notified as a new device (medium). The MACs seen on this LAN are now recorded, and a recorded MAC that comes back is rated info (not notified at the default `notify.min_severity`). A MAC never seen before is notified as before. A device claiming the gateway's IP and a MAC change on a known IP are handled as before. A MAC not seen for 90 days is dropped from the record.
+- **Fixed: `config set` now stores a value that looks like a number (such as the chat ID `-100123`) as is in a string setting.** It used to be refused as the wrong type.
+- **Fixed: the dependency `serde_json` was raised to 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659).** The dependency vulnerability check (`cargo audit`) was failing on them. It is the same version as roamswitch-linux.
+- Verification: the workspace tests passed, 992 tests with 0 failures (Docker, with the roamswitch-linux 2.8.7 core beside it). A Telegram message sent from a real Sensor was received.
+
 ### 1.0.11
 
 This release makes the build pass against the changed roamswitch-core, and fixes a vulnerable dependency and how the package description is shown.
