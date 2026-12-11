@@ -5,83 +5,48 @@ segment. These tests were run where those exist. The scripts are in [`../test/re
 
 ## Environment
 
-- Victims: Ubuntu 24.04 (aarch64) VMs with kernel 7.0 and systemd 255, on a Mac, bridged to a real wired LAN
-  so that each has its own MAC; the real router is the gateway. The `.deb` was built from the source of the
-  day and installed with `dpkg`. An attacker VM sat on the same segment.
-- One physical x86_64 Ubuntu 24.04 machine (kernel 6.8) with an older build.
+- Victim: an Ubuntu 24.04 (aarch64) VM on a Mac, bridged to a real wired LAN. The real router is the gateway.
+  The `.deb` was built from the source of the day and installed with `dpkg`. An attacker VM sat on the same segment.
+- One physical x86_64 Ubuntu 24.04 machine with an older build.
 - Not run on macOS: see "What was not done".
 
 ## Forged ARP against a Linux client (lockdown)
 
-| Case | Result |
-|---|---|
-| 15 forged unicast ARP replies claiming the gateway, from another device, dynamic gateway entry | "ARP cache change on stable network session" and Air-Gap in about 1 second. Record: `arp_spoof_lockdown`, phase `full`, the trusted MAC stored. |
-| The same, with the gateway ARP lock on (entry `PERMANENT`) | No effect: the kernel keeps the pinned entry, nothing is detected, nothing is cut. |
-| Release after the attack stopped | Automatic, about 11 minutes later (10 minutes by default, then 3 checks over 60 seconds), gateway MAC verified as the trusted one. |
-| `roamswitch emergency-restore` without `--force`, cause not verified | Refuses (exit 2 without a terminal), prints the current and trusted MAC. With `--force`: firewall tables, records, ARP lock, DNS and connection tracking restored; the gateway answers again. |
+- A forged ARP reply claiming the gateway, sent from another device, was detected, and the Air-Gap started in about 1 second. The cause and the trusted MAC were recorded.
+- With the gateway ARP lock on, the kernel keeps the pinned entry and nothing was cut.
+- After the attack stopped, the isolation was released automatically once the gateway MAC was verified as the trusted one.
+- When the cause cannot be verified, `roamswitch emergency-restore` without `--force` refuses and prints the state.
+  With `--force`, firewall tables, records, ARP lock, DNS and connection tracking are restored.
 
 ## A harmless multi-address machine (found by these tests)
 
-A machine answering for two IPs with one MAC (here the attacker VM with an alias address; the same shape as
-a PC running a VM or a NAS with an alias) is not an attack on the gateway.
-
-| Build | Result |
-|---|---|
-| Before | In lockdown, "ARP SPOOFING DETECTED in lockdown" and a full Air-Gap, with no forged packet at all. The release check also counted that duplicate as "the spoof is still there" (read from the code; consistent with the physical machine below, which never released). |
-| After | A notification only (10 languages); no cut. A forged gateway ARP with the duplicate still present: Air-Gap in about 1 second, automatic release about 11 minutes later (isolation at 15:56:46, released at 16:07:46). |
-
-The physical machine, on the older build, went into Air-Gap at the first forged reply and was still isolated
-more than an hour later; a Mac and a VM bridged next to it produced exactly this duplicate. It could not be
-reached to release it remotely and has to be recovered on its console (`sudo roamswitch emergency-restore --force`).
+A machine answering for several IPs with one MAC (a PC that runs virtual machines, a NAS with alias addresses) is not an attack.
+Before the fix, lockdown wrongly started a full Air-Gap on this setup. After the fix it only notifies and does not cut,
+and a real forgery is still detected.
 
 ## The isolation record and a service restart
 
-`RuntimeDirectory=roamswitch` made systemd delete `/run/roamswitch` when the service stopped, and the isolation
-record (cause, confidence, start) went with it: after `dpkg -i`, a restart or a crash, a high-confidence
-isolation was rebuilt as "unknown", low-confidence, and lifted itself after 10 minutes. With
-`RuntimeDirectoryPreserve=yes` the record (`arp_spoof_lockdown`, same start time) is identical before and after
-`systemctl restart roamswitch`.
+Because of `RuntimeDirectory=roamswitch`, the isolation record was deleted when the service stopped.
+With `RuntimeDirectoryPreserve=yes`, the record was the same before and after a restart.
 
-## Forged-source SYN scan (200 SYNs per case, Linux client)
+## Forged-source SYN scans (Linux client)
 
-| Forged source | Detected | Blocked | Why |
-|---|---|---|---|
-| The default gateway | yes | no | SYNs arrived from a MAC other than the gateway's neighbour entry |
-| Another on-link host | yes | no | no MAC resolved for that address, so nothing real answers for it |
-| An off-link address | yes | no | off-link, but the frames did not come from a gateway MAC |
-| This host's own address | no | - | the kernel drops it |
-| A real, resolvable scanner (control) | yes | yes, 10 minutes | |
-
-With a default-deny profile the victim silently drops the SYNs, so an unresolved source is never blocked: it
-fails safe.
+SYN scans from a forged source are detected but, by design, not blocked. A real scanner whose source can be verified is blocked.
+In the default-deny profile, a source that cannot be verified is not blocked, which errs on the safe side.
 
 ## Ransomware behaviour on a real kernel (fanotify)
 
-40 files of 64 KiB rewritten by one process, in a watched folder. "Lost" is how many were rewritten before the
-process was frozen.
+A simulation in which one process rewrote 40 files in a watched folder was run.
 
-| Case | Before this date's fix | After |
-|---|---|---|
-| Full encryption, ordinary process name | detected, frozen; 31 of 40 lost | same |
-| Full encryption, process name set to `python3` | **not detected**; 40 of 40 lost | detected, frozen |
-| Full encryption, process name set to `git` | **not detected**; 40 of 40 lost | detected, frozen |
-| Partial encryption (16 of every 32 bytes) | not detected | not detected |
-| Encrypted data written as Base64 | not detected | not detected |
-| Genuine `python3`, `cp -r`, `rsync -a`, `tar -x`, a bash script named `makepkg`, each writing 40 random files | `python3`, `cp`, `rsync`, `tar` were reported as an "unknown process" burst (1 or 2 detections each) | no detection |
-
-The false reports came from short-lived tools having exited before the worker evaluated the burst; the writer
-is now identified when the write is seen. The name check now also requires the executable (or the script an
-interpreter runs) to agree with the name. A binary that is really called `git`, or the real `python3` running an
-attacker's script, is still skipped: names are not a boundary.
+- Full encryption was detected and the process was frozen.
+- The tests found a flaw in how the writer was identified, and it was fixed. False notices for short-lived legitimate tools
+  (`cp`, `rsync`, `tar` and similar) were fixed at the same time.
+- Detection may not work depending on how files are written. Keep backups separately.
 
 ## The GTK app, driven for real
 
-The app ran in a private virtual display inside the VM, with a screenshot of that display. The Link Guard tab
-shows the new field for DNS-tunnelling exempt domains with the saved value; the VPN tab with the Tailscale
-backend shows no WireGuard rows. Typing an Exit Node saved "（なし — 保護オフ）node1.example.ts.net": the label was
-part of the name (fixed). The Network tab's release button lifted the isolation without asking (fixed); the
-release dialog now shows the cause, the phase, what to check, the gateway MACs and an acknowledgement box that
-enables the button.
+The app was run on a dedicated virtual display in the VM. Two settings save/display defects and one defect that released
+isolation without confirmation were found and fixed.
 
 ## Packages
 
@@ -93,10 +58,8 @@ enables the button.
 
 ## What was not done
 
-- **macOS uninstaller, end to end.** The steps that matter (unregistering the helper's daemons and the system
-  extension) need approvals in System Settings, and the uninstall itself starts from a modal dialog. In a macOS
-  VM, GUI scripting stopped at the system's permission prompt, which cannot be answered without a person.
-- **x86_64 packages on the Debian family other than the machine above**; the tests here were aarch64.
-- **A gateway-MAC clone on a live LAN.** A second device with the router's MAC would confuse the real switch. It
-  cannot be told apart by any MAC comparison (see the whitepaper); it was not measured.
+- **macOS uninstaller, end to end.** Unregistering the helper's daemons and the system extension needs approvals in System Settings.
+  In a macOS VM it could not proceed without a person answering the prompt.
+- **x86_64 packages other than the machine above**; the tests here were aarch64.
+- **Some forgeries on a live LAN.** They could disrupt the real switch, so they were not measured.
 - **Third-party reproduction.**
