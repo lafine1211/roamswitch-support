@@ -1000,6 +1000,20 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.3
+
+This release reduces false pauses when a program placed in the Homebrew folder rewrites only files it created itself, and keeps the buttons of the emergency screen and the paused-processes window on screen when the text is long.
+
+- **Fixed: when a program placed in the Homebrew folder rewrote only files it had created itself, the ransomware detection could pause it and ask for confirmation.** When only files that are recorded as created by that program are rewritten, the event is now recorded and the program is not stopped. When the files include your documents, when there is no record of their creation, or when the record shows a file was replaced, the confirmation is asked as before.
+- **Added: when the Homebrew exception did not apply, the first condition that failed is now written to the diagnostic log as one line.** Detection and notices do not change.
+- **Fixed: in the emergency screen, the Air-Gap guide, the paused-processes window and the confirmation for releasing the isolation, long text could push the buttons off the screen.** Long text now sits in a scroll area of fixed height, so the buttons always appear in the same place. The paused-processes window can be closed with Escape (the same as "Keep paused"; the processes stay paused).
+- **Fixed: the text of the paused-processes window now says that "End all" also ends an interactive shell in the list (such as the shell of a Terminal window).** The "Quit" button of the pause window says the shell is resumed, so the two looked inconsistent. What "End all" does has not changed.
+- **Fixed: the window opened from the menu item "Isolation status and how to release it…" could open behind the emergency screen, so nothing seemed to happen.** The guide window is now at the same level as the emergency screen and is brought to the front.
+- **Fixed: the Remote Login (SSH) line of the emergency screen said only that the service is left running and connections from outside are blocked, not that the SSH connections that were open were cut too.** A line "SSH connections that were open were cut too." is now shown below it (10 languages). What happens has not changed.
+- **Fixed: when the executable of a paused process had been deleted, "End all" and "Resume all" could be refused with "process not found".** When the executable cannot be read, the process is now checked against the start time and other details that RoamSwitch recorded when it paused it, and it can be ended or resumed when it is confirmed to be the same process. A number taken over by another process is refused as before.
+- **Fixed: the Homebrew exception could lead to the Air-Gap only because the parent chain of a process could not be read.** When the other conditions are met, RoamSwitch now pauses the program and asks. When something suspicious is seen in what could be read, or the writer is not running, nothing changes.
+- **Changed: the app uses less CPU while it runs.** The regular expressions used to mask secrets, the log time formats, the process-name checks and the result of the listening-socket scan are now reused instead of being rebuilt. What is detected does not change.
+
 ## 2.4.2
 
 This release reduces the cases where the ransomware detection counts an operation of a trusted program on a file as the removal of an original file, and fixes false notices of the log watch and the credential-file watch.
