@@ -1000,6 +1000,20 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.4
+
+This release fixes false detections of developer tools, log audits that left part of the log unread, and a lookup of the writing process that could miss new processes, and keeps the system extensions from staying at an old version after an app update.
+
+- **Fixed: developer tools such as Xcode's `xctest` could be detected as "a program that is not Apple's but uses the name or signing identifier of an Apple program".** Tools inside an app that root owns under `/Applications` are no longer subject to this detection. A file that a person's own account put there is still detected.
+- **Fixed: on a machine with very many allowed-decision records from Gatekeeper, the log audit could read only part of the log.** On a machine that starts many programs (builds, tests), one hour of records went past the read limit and the lines that matter were dropped. The audit now reads only the refusals and XProtect's verdicts.
+- **Fixed: the lookup of the writing process could miss a newly started process on a machine with many apps open.** The information it takes is now limited to the working directory, the program and the low-numbered file descriptors, so that it stays under the read limit.
+- **Fixed: after an app update, a system extension (ES, link guard) could stay at the old version.** Thirty seconds after launch the app compares the bundled extension with the registered one, and asks for one replacement only when the bundled one is newer. The same pair of versions is tried once, so that the approval screen does not come back.
+- **Fixed: in the decoy-file watch, the display of who read a file could be inconsistent when the reading process ended quickly (the path that does not use Endpoint Security).** Path, signature and parent are read as one set; a process that ended meanwhile, or whose number was reused by another process, is not judged from the pieces that were read, and the notice says that it could not be identified.
+- **Fixed: the menu line "Some protections are not working (N)" also counted protections that work only in part, so it did not match the window.** The two kinds are now shown separately.
+- **Added: a line under the diagnostic score says what the score counts.** It is the share of settings checks that passed; it does not include notices from detections, and it does not count checks that could not be confirmed or do not apply.
+- **Added: about 100 suffixes that only governments, universities and similar bodies of a country can register were added to the exceptions of the link guard (the link guard extension is now 1.8.10).**
+- **Changed: reading the time in the execution-record analysis is lighter, which lowers the CPU use of the running app.**
+
 ## 2.4.3
 
 This release reduces false pauses when a program placed in the Homebrew folder rewrites only files it created itself, and keeps the buttons of the emergency screen and the paused-processes window on screen when the text is long.
