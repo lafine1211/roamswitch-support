@@ -15,6 +15,21 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.8
+
+This release makes starting external commands lighter and lowers the CPU use of the running daemon. It also fixes some wrong stops and wrong notices around freezing and trusted operations.
+
+- **Changed: starting external commands (`ss`, `ip`, `nft` and others) is lighter, and the running daemon uses less CPU (Client and Server).** A start no longer copies the whole memory of the daemon, and the commands are called less often. The guarantee that other programs are not made to wait after the daemon dies is unchanged.
+- **Fixed (Server): the name-pair rule could freeze a pair of files that only an allowed tool (gpg, age and the like) had created and removed.** A pair written only by an allowed tool is now only recorded. A script interpreter (python and the like) is still not counted as an allowed tool. A writer that ends at once is now identified from the record of its start.
+- **Fixed (Server): the check after a freeze could decide that the freeze had not taken effect, and cancel it, although it had.** It happened when a parent process sent `SIGCONT` to the stopped child. A process in the frozen cgroup is now treated as frozen.
+- **Fixed: the helper program that places the decoy files could be reported as a suspicious access to credentials when it read an existing SSH key.** Reads by a helper that the daemon itself started are no longer reported.
+- **Fixed: a package update that creates a new group and adds an existing ordinary user to it could be treated as a suspicious change.** A change made by the update is treated as benign.
+- **Changed: the description of the automatic stop of shared services now matches what happens (new SSH connections can no longer be made).**
+- **Changed: the notices for a blocked, quarantined or ended execution now say the cause, the facts, the judgement and the action.**
+- **Added: about 100 suffixes that only governments, universities and similar bodies of a country can register were added to the exceptions of the link guard.** Only those confirmed in the registries' own rules to be open to that kind of body alone are included.
+- **Fixed: in the English screens, a network registered with standard protection was shown as "Trusted: Home [BALANCED]"; it now shows "Registered".**
+- **Fixed: the one-hour window of the notice for a failed quarantine of a download is now counted on the same elapsed-time clock as the other notices.**
+
 ### 2.8.7
 
 A release that fixes a false high-level detection, adds a setting to stop the eBPF runtime guard notice on Servers without Falco and Tetragon, and stops notifying about audit port scans requested through a paired Sensor.
