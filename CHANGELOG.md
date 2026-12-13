@@ -1029,6 +1029,12 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.7
+
+This release lowers the CPU use right after the app starts.
+
+- **Changed: several checks that all walked the watched project folders at once right after startup now run one at a time, spread over time.** Before, the package CVE check, the install-script check, the lockfile tamper watch and the AI agent setup check overlapped in the first minute after launch and could use more than one core. The first runs now start in turn, from 30 seconds after launch over a few minutes. What is checked, and the period of later runs, are unchanged. A check you start with "Scan now", and a check right after you change a setting, start without waiting.
+
 ## 2.4.6
 
 This release lowers the CPU use of RoamSwitch on machines that start many processes.
