@@ -15,6 +15,13 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.12
+
+This release fixes a rare stall of the whole system for a few seconds during heavy file writing and deleting.
+
+- **Fixed: during heavy writing and deleting of files, such as repeated builds and cleans, other programs could rarely be stopped from starting for up to about 7 seconds.** The guard that checks a program before it runs stopped inside the work of closing a file it had already checked, and the execution and file-open operations under `/home`, `/tmp` and `/var/tmp` waited meanwhile. Closing the file now happens on another thread. The order in which the permission answer is returned, and what is detected, are unchanged.
+- **Note: the number of files waiting to be closed can be larger, so the file-descriptor limit of `roamswitch.service` (`LimitNOFILE`) is now 16384.** The unit is replaced together with the package on an update.
+
 ### 2.8.11
 
 This release fixes the pile-up of identical answers to notification buttons, and makes the body format of Server webhooks automatic.
