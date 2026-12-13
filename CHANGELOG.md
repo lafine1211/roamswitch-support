@@ -1036,6 +1036,13 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.8
+
+This release lowers the CPU use right after the app starts further.
+
+- **Changed: heavy work right after startup is now spread out further, and runs one at a time.** The first run of the periodic security-log audit (it started 10 seconds after launch) and the AI agent setup check overlapped in the first minute after launch. The first runs now start at different times, and only one runs at a time. The first run of the lockfile tamper watch now starts 60 seconds after launch. What is checked is unchanged.
+- **Note: for about 4 minutes after launch, a notice about a change to an AI agent's setup can be up to 4 minutes late.** The checks triggered by a file change wait until the first check after launch is done. "Scan now" and a check right after you change a setting start without waiting.
+
 ## 2.4.7
 
 This release lowers the CPU use right after the app starts.
