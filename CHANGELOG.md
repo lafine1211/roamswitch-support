@@ -15,6 +15,12 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.9
+
+This release makes the warnings about protections say "not working" and "works only in part" separately.
+
+- **Changed: the heading of the protection-warning window and the notice now say a protection that is not working and a protection that works only in part separately.** Both were reported together as "switched on but not working". The count is now given in three ways: only protections that are not working, only protections that work only in part, and both. This is the same division as the warning in the menu of the Mac version. The way of counting is unchanged.
+
 ### 2.8.8
 
 This release makes starting external commands lighter and lowers the CPU use of the running daemon. It also fixes some wrong stops and wrong notices around freezing and trusted operations.
