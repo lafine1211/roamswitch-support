@@ -31,6 +31,7 @@ This release makes starting external commands lighter and lowers the CPU use of 
 - **Added: about 100 suffixes that only governments, universities and similar bodies of a country can register were added to the exceptions of the link guard.** Only those confirmed in the registries' own rules to be open to that kind of body alone are included.
 - **Fixed: in the English screens, a network registered with standard protection was shown as "Trusted: Home [BALANCED]"; it now shows "Registered".**
 - **Fixed: the one-hour window of the notice for a failed quarantine of a download is now counted on the same elapsed-time clock as the other notices.**
+- **Fixed: on Arch Linux, `roamswitch doctor` warned "not installed from a package, so the contents cannot be verified" even for files installed from a package.** The owning package is now found with `pacman -Qqo`, and only a checksum mismatch reported by `pacman -Qkk` counts as a mismatch. Files that belong to no package still produce the warning.
 
 ### 2.8.7
 
