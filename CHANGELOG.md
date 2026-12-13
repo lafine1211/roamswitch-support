@@ -32,6 +32,8 @@ This release makes starting external commands lighter and lowers the CPU use of 
 - **Fixed: in the English screens, a network registered with standard protection was shown as "Trusted: Home [BALANCED]"; it now shows "Registered".**
 - **Fixed: the one-hour window of the notice for a failed quarantine of a download is now counted on the same elapsed-time clock as the other notices.**
 - **Fixed: on Arch Linux, `roamswitch doctor` warned "not installed from a package, so the contents cannot be verified" even for files installed from a package.** The owning package is now found with `pacman -Qqo`, and only a checksum mismatch reported by `pacman -Qkk` counts as a mismatch. Files that belong to no package still produce the warning.
+- **Added: a read-only MCP tool, `get_pulseguard_status`.** It reads the status file PulseGuard writes (`/run/pulseguard/status.json`) only when the file is owned by root, is not a symlink and is not writable by other users, and returns whether PulseGuard is installed, whether the file could be read, the age and staleness of the heartbeat, and the content of the status. It sends and writes nothing.
+- **Added: a line under the diagnostic score now says what is counted (in the window and in `status`).** Items that do not apply or cannot be measured are not part of the score.
 
 ### 2.8.7
 
