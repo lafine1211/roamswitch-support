@@ -15,11 +15,14 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
-### 2.8.12
+### 2.8.13
 
-This release fixes a rare stall of the whole system for a few seconds during heavy file writing and deleting.
+This release fixes a rare stall of the whole system for a few seconds during heavy file writing and deleting, and adds a feature that asks a question without stopping anything.
 
 - **Fixed: during heavy writing and deleting of files, such as repeated builds and cleans, other programs could rarely be stopped from starting for up to about 7 seconds.** The guard that checks a program before it runs stopped inside the work of closing a file it had already checked, and the execution and file-open operations under `/home`, `/tmp` and `/var/tmp` waited meanwhile. Closing the file now happens on another thread. The order in which the permission answer is returned, and what is detected, are unchanged.
+- **Added (Client): for rewrites that the rules do not stop, a question now asks, without stopping anything, whether to stop the writer.** For files that an allowed tool creates and removes, a writer that ends first, and similar rewrites, the notice shows a "Stop" button and the app shows a question card. "Stop" stops the writer; if there is no answer for 10 minutes, the question closes and nothing is stopped. Nothing is stopped automatically. A question can also appear for ordinary work that encrypts files and deletes the originals. If you answer "This is my work", the same run is not asked about again for 24 hours.
+- **Added (Client): files inside the protected folders that the writer in question opens are copied, just before they are rewritten, to a vault that only root can read (`.roamswitch-vault`).** The copy is deleted after 24 hours, or when you answer "This is my work". It uses up to half of the free space (at most 64 GiB); a file larger than 16 MiB is copied only where the filesystem supports it, using almost no space. To see and restore the copies, use `roamswitch-ransomware-rollback vault list` and `vault restore`.
+- **Added (Client): the number of rewrites that a question is about is counted and recorded (`/var/lib/roamswitch/burst_shadow.jsonl`).** It only records; it does not stop anything. Paths, file names and contents are not recorded.
 - **Note: the number of files waiting to be closed can be larger, so the file-descriptor limit of `roamswitch.service` (`LimitNOFILE`) is now 16384.** The unit is replaced together with the package on an update.
 
 ### 2.8.11
