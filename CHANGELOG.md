@@ -1020,6 +1020,12 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.5
+
+This release fixes RoamSwitch using a lot of CPU on a busy machine.
+
+- **Fixed: on a machine that starts many programs, RoamSwitch could keep using a lot of CPU.** The watch on the execution log parsed every provenance-check record that is written each time a process starts (hundreds of lines a second), although none of them is used for detection. These two kinds of records are now left out of the watch.
+
 ## 2.4.4
 
 This release fixes false detections of developer tools, log audits that left part of the log unread, and a lookup of the writing process that could miss new processes, and keeps the system extensions from staying at an old version after an app update.
