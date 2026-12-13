@@ -15,6 +15,13 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.11
+
+This release fixes the pile-up of identical answers to notification buttons, and makes the body format of Server webhooks automatic.
+
+- **Fixed: the notices that answer a press of a notification button ("could not be run" and the like) piled up with the same content.** An answer of the same kind and content (expired, the daily limit, failed) is no longer shown again and again in a row. The answer to a button action that succeeded is still shown every time, as before.
+- **Added (Server): `auto` is a new value of the webhook body format (`webhook_format`), and is now the default.** Plain text is sent to an ntfy URL and JSON to every other URL. A setting of `json` or `text` stays as it is.
+
 ### 2.8.10
 
 This release fixes a false detection by the autostart watch and a false detection by the old daemon during an update.
