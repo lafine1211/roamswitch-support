@@ -17,10 +17,12 @@ The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 
 ### 2.8.9
 
-This release makes the warnings about protections say "not working" and "works only in part" separately.
+This release makes the warnings about protections say "not working" and "works only in part" separately, and fixes a rare stall of the whole system on GNOME with user extensions.
 
 - **Changed: the heading of the protection-warning window and the notice now say a protection that is not working and a protection that works only in part separately.** Both were reported together as "switched on but not working". The count is now given in three ways: only protections that are not working, only protections that work only in part, and both. This is the same division as the warning in the menu of the Mac version. The way of counting is unchanged.
 - **Fixed: `roamswitch status` showed empty boxes for emoji on a text-only Linux console (VT).** On such a console the header and item icons now use ASCII (`[+]`, `x`, `->`). Terminals in a graphical session and SSH sessions still show emoji as before.
+- **Fixed: a process that was trusted by name alone is no longer trusted when another process may be interfering with it.** Also fixed a rare stall of the whole system on GNOME with user extensions enabled. Reading which extensions are enabled now runs on another thread; when it cannot be read, all installed extensions are treated as enabled and the trust by name is withdrawn.
+- **Fixed: on GNOME, a user's terminal app could show "dconf will not work properly".** The read of the extensions had recreated the user's `/run/user/UID/dconf/user` owned by root. It now uses its own read-only folder and leaves the ownership of the user's files unchanged.
 
 ### 2.8.8
 
