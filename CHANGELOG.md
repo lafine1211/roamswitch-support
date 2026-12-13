@@ -15,6 +15,13 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.10
+
+This release fixes a false detection by the autostart watch and a false detection by the old daemon during an update.
+
+- **Fixed: the autostart watch could report a file that a package had installed, unchanged, as a suspicious change (`persistence_guard` of the Server, `persistence_watch` of the Client).** A file that a package installed, unchanged, is no longer reported. A package file that does not match the record is looked at again for up to 90 seconds before it is reported. A file that does not belong to a package is still reported at once, as before.
+- **Fixed: during a package update, the old daemon could judge a file of the new version suspicious and report it.** The running daemon (`roamswitch.service`) is now stopped before the update and started again after it (deb, rpm, Arch). If the update fails halfway, the daemon is started again automatically after 2 minutes.
+
 ### 2.8.9
 
 This release makes the warnings about protections say "not working" and "works only in part" separately, and fixes a rare stall of the whole system on GNOME with user extensions.
