@@ -20,6 +20,7 @@ The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 This release makes the warnings about protections say "not working" and "works only in part" separately.
 
 - **Changed: the heading of the protection-warning window and the notice now say a protection that is not working and a protection that works only in part separately.** Both were reported together as "switched on but not working". The count is now given in three ways: only protections that are not working, only protections that work only in part, and both. This is the same division as the warning in the menu of the Mac version. The way of counting is unchanged.
+- **Fixed: `roamswitch status` showed empty boxes for emoji on a text-only Linux console (VT).** On such a console the header and item icons now use ASCII (`[+]`, `x`, `->`). Terminals in a graphical session and SSH sessions still show emoji as before.
 
 ### 2.8.8
 
