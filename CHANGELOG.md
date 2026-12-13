@@ -1027,6 +1027,13 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.6
+
+This release lowers the CPU use of RoamSwitch on machines that start many processes.
+
+- **Changed: recording and parsing of process starts are lighter.** On a machine that starts hundreds of processes a second, the Endpoint Security extension and the Helper used a lot of CPU to format and parse the record of each start. Writing and parsing the records is now lighter; the detection and the content of the records are unchanged.
+- **Note: the Endpoint Security extension is updated to 14.** After the update you may be asked once to approve the replacement of the system extension. Until you approve, the previous extension keeps running.
+
 ## 2.4.5
 
 This release fixes RoamSwitch using a lot of CPU on a busy machine.
