@@ -1043,6 +1043,12 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.9
+
+This release lowers the peaks of CPU use of the periodic scans after launch.
+
+- **Changed: the scans that walk the watched project folders now take short pauses, so one scan uses about 30% of one core.** Right after launch and during the periodic scans, one scan could use close to one core for a few seconds. A scan now takes longer to finish; what is checked and the result are unchanged. A check you start yourself, such as "Scan now", finishes without pauses.
+
 ## 2.4.8
 
 This release lowers the CPU use right after the app starts further.
