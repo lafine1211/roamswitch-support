@@ -1054,6 +1054,13 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.13
+
+This release reduces writes to the SSD and the CPU use of the scans after launch.
+
+- **Changed: the process-start record is written to disk less often.** The lines of the record used to be written one at a time; they are now written in one write per batch, and the synchronization to disk (`fsync`) happens once every 5 seconds. On a machine that starts hundreds of processes a second, the number of writes falls to a few hundredths. The content of the record and the tamper-evidence chain are unchanged. If the power is cut suddenly, at most a few seconds of the record can be lost.
+- **Changed: in the scans of the watched project folders, the listing of a folder that has not changed since the last scan is no longer read again.** For each folder, the previous listing (the subfolders and only the names of the files the checks look for) is saved together with the mark of the folder (inode, modification time, change time), and is used only when the mark is the same. It is saved in `~/Library/Application Support/RoamSwitch/scan_dir_index.json` (readable only by you). A listing older than 24 hours, one saved by another version of the app, and a folder that contains a symbolic link are read again instead. What is checked and the result are unchanged.
+
 ## 2.4.12
 
 This release lowers the CPU use of the first scan after a restart.
