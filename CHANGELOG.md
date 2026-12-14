@@ -17,13 +17,14 @@ The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 
 ### 2.8.14
 
-This release fixes notices right after installation and problems of the Server on arm64.
+This release fixes notices right after installation and problems of the Server on arm64, and adds a forwarding setting for a Tailscale subnet router.
 
 - **Fixed: in the first check right after installation, a file that could not be checked in time was reported one notice per file.** They are now reported together in one notice (a single file is reported in the same wording as before). A file that could not be checked is never treated as having no problem. Only the files found in the first round are treated as files that were there before.
 - **Fixed (Server): on a kernel without the BPF tracing feature, the execution record (eBPF) could not be loaded and failed at every start.** Such a kernel is now recognized, the feature is not used, and `roamswitch doctor` says why. On a kernel without type information, a basic version is used. The record of the load is kept in `/var/lib/roamswitch/exec_witness_load.log`.
 - **Fixed (Server): on a machine that had no route to the outside network yet when it started, the forwarding rule could be left out.** The rule is now added when the route becomes known. The way the route is chosen (priority, IPv6) is also improved. On a machine that does not forward, this is no longer a warning.
 - **Fixed (Server): on a machine without Docker, the Docker watch was started and a warning was shown.** It is not started without Docker, and starts later if Docker is installed.
 - **Changed (Server): the ports that sshd listens on are added to `ssh_ports` automatically only when `ssh_ports` has its default value.** A `ssh_ports` you wrote yourself is used as it is.
+- **Added (Server): the setting `forward_allow`, which names the directions in which forwarding is allowed (empty by default, so nothing changes).** Write one direction as `incoming>outgoing`, and add `@` and an address range to narrow the destination (for example `tailscale0>eth0@192.168.3.0/24,eth0>tailscale0`; IPv4, IPv6 and several ranges can be written). It is meant for using the machine as a Tailscale subnet router. An invalid entry is refused when saving. Adding this setting is recorded as a change that weakens the settings. `roamswitch doctor` lists the directions allowed, warns when forwarding is disabled or an interface is missing, and, on a setup that looks like a Tailscale subnet router, suggests a direction that is not written yet (it never enables one by itself).
 - **Fixed: the description of `roamswitch scan-images` now matches what it does.** An Ubuntu image is checked too.
 
 ### 2.8.13
