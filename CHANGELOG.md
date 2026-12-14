@@ -15,6 +15,17 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.14
+
+This release fixes notices right after installation and problems of the Server on arm64.
+
+- **Fixed: in the first check right after installation, a file that could not be checked in time was reported one notice per file.** They are now reported together in one notice (a single file is reported in the same wording as before). A file that could not be checked is never treated as having no problem. Only the files found in the first round are treated as files that were there before.
+- **Fixed (Server): on a kernel without the BPF tracing feature, the execution record (eBPF) could not be loaded and failed at every start.** Such a kernel is now recognized, the feature is not used, and `roamswitch doctor` says why. On a kernel without type information, a basic version is used. The record of the load is kept in `/var/lib/roamswitch/exec_witness_load.log`.
+- **Fixed (Server): on a machine that had no route to the outside network yet when it started, the forwarding rule could be left out.** The rule is now added when the route becomes known. The way the route is chosen (priority, IPv6) is also improved. On a machine that does not forward, this is no longer a warning.
+- **Fixed (Server): on a machine without Docker, the Docker watch was started and a warning was shown.** It is not started without Docker, and starts later if Docker is installed.
+- **Changed (Server): the ports that sshd listens on are added to `ssh_ports` automatically only when `ssh_ports` has its default value.** A `ssh_ports` you wrote yourself is used as it is.
+- **Fixed: the description of `roamswitch scan-images` now matches what it does.** An Ubuntu image is checked too.
+
 ### 2.8.13
 
 This release fixes a rare stall of the whole system for a few seconds during heavy file writing and deleting, and adds a feature that asks a question without stopping anything.
