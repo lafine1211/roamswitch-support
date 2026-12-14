@@ -15,6 +15,15 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.15
+
+This release fixes a case where the router could become unreachable over Wi-Fi when wired and Wi-Fi links were connected at the same time.
+
+- **Fix: on a machine connected by both wired and Wi-Fi, the pinned MAC address of the router could belong to the other link, and the router became unreachable over Wi-Fi.** The router's MAC address is now looked up and pinned per interface. When the interface used for traffic changes, the pin is recreated. A pin RoamSwitch set itself is no longer counted as an answer from the router.
+- **Fix: the gateway pin is also removed or recreated on a manual Open, when an override expires, and when the protection level is changed over IPC.**
+- **Fix: the ARP baseline table is now keyed by IP address and interface.** The Server's network_watch does the same.
+- **Fix: `rp_filter` is set to 2 only while two or more up links share the same IPv4 subnet.** It returns to 1 when the sharing ends. The Server behaves the same.
+
 ### 2.8.14
 
 This release fixes notices right after installation and problems of the Server on arm64, and adds a forwarding setting for a Tailscale subnet router.
