@@ -1054,6 +1054,12 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.12
+
+This release lowers the CPU use of the first scan after a restart.
+
+- **Changed: in the scans of the watched project folders, the results of the checks on files that have not changed are now saved to disk.** Before, the first scan after every restart read all the files again. Only a summary of the result (such as the names and versions of dependencies) is saved; the text of scripts and the contents of files are not. A saved result is used only when the size, the modification time and the change time of the file are all the same and the result was saved less than 24 hours ago. When the version of the app changes, every saved result is discarded. It is saved in `~/Library/Application Support/RoamSwitch/scan_result_cache.json` (readable only by you).
+
 ## 2.4.11
 
 This release reduces the total CPU use of the periodic scans after launch.
