@@ -1066,6 +1066,13 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.14
+
+This release greatly reduces writes to the SSD.
+
+- **Changed: the files that the Endpoint Security extension uses to pass process and file events to the Helper are now placed on a RAM disk (128 MB).** Before, these files were appended to the disk as ordinary files without end (several GB an hour on a machine that starts hundreds of processes a second). Their content is short-lived data that is gone in a few seconds, and there is no need to keep it on disk. The RoamSwitch Helper creates the RAM disk when the app is started. If it cannot be created, the folder on disk is used as before. What is detected and the content of the events are unchanged. The code and the version of the Endpoint Security extension are unchanged.
+- **Note: from this version, going back to a previous version (a downgrade) requires restarting the Mac.** The RAM disk stays in use. A normal update is not affected.
+
 ## 2.4.13
 
 This release reduces writes to the SSD and the CPU use of the scans after launch.
