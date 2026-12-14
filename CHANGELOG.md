@@ -1054,6 +1054,13 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.11
+
+This release reduces the total CPU use of the periodic scans after launch.
+
+- **Changed: the four checks that walk the watched project folders (the lockfile tamper watch, the package CVE check, the install-script check and the package-name check) walked the same folder tree separately; they now share a listing made by one walk.** A file that has not changed since the last time is not read again, and the earlier result of the check is used (only when its size, modification time and change time are all the same). The lockfile tamper watch still compares the hash every time. A check you start yourself, such as "Scan now", still reads for itself. What is checked and the result are unchanged.
+- **Changed: the lockfile watch no longer follows a symbolic link that points outside the watched folder.** If a lockfile is replaced by such a link, it is reported as missing.
+
 ## 2.4.10
 
 This release lowers the CPU use of the periodic scans after launch further.
