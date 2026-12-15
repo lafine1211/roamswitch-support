@@ -15,6 +15,13 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.19
+
+This release fixes the display and guidance when recovery snapshots are paused.
+
+- **Fixed: `roamswitch doctor` showed old records for a directory you no longer protect, or for the home of a user who can no longer log in.** Only records for the current protected targets are shown now. Records that no longer apply are removed at the next check.
+- **Added: on btrfs, when creating new snapshots stops because free disk space is low, the notification and `roamswitch doctor` now say how to get the space back.** A btrfs snapshot keeps the contents of deleted files, so free space does not return until old snapshots are deleted. List them with `sudo roamswitch-ransomware-rollback list` and delete one with `sudo roamswitch-ransomware-rollback delete <ID>`. You decide which snapshot to delete.
+
 ### 2.8.18
 
 This release adds snapshots and restore to the Server, and fixes how the Server works with a Sensor on the same machine and behavior during a package update.
@@ -38,18 +45,16 @@ This release adds checks that the recovery snapshots and the file copies (Vault)
 - **Changed: when restoring from the Vault, a copy that does not match its recorded SHA-256 is not restored.** This keeps a damaged copy from being put back as it is. Add `--allow-mismatch` to restore it anyway.
 - **Added: the notification coordinator `roamswitch-notify-hub`.** Server, Sensor and PulseGuard running on the same machine ask it before sending, so the same alert is not sent twice to the same kind of destination. When the coordinator is absent or does not answer, each product sends by itself as before, so no alert is lost. `roamswitch doctor` shows one status line. The Client does not ask the coordinator.
 
-### 2.8.16
+### 1.10.0 - 2.8.16 (summarized)
 
-This release adds a notice for a Tailscale route that overlaps your own LAN, shares the Server's notification state, and fixes what happens when a daemon is started with `--help`.
+Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
+
+**2.8.16**
 
 - **Added: a notice, in notifications and in a `roamswitch doctor` row, when a Tailscale route overlaps your own LAN.** When accepting routes is enabled, another node advertises a directly connected LAN, and traffic to your router goes through tailscale0, the notice has a high severity. When you advertise your own directly connected LAN, it is informational. This applies to both the Client and the Server, and a resolution notice is sent once.
 - **Added (Server): whether notifications can be delivered is now written to `/run/roamswitch-presence/server.json`.** It holds the kind of notification destination, the maintenance window, and a heartbeat. It is rewritten immediately when maintenance starts or ends and when the destination changes. No secrets are written. PulseGuard reads it to tell whether the Server's notifications arrive. Older PulseGuard behaves as before.
 - **Fix: starting a daemon with `--help` or an unknown argument started the daemon without showing help.** Run as root, it even installed firewall rules. `--help` now prints the help and exits, and an unknown argument exits with an error. Starting from systemd is unchanged.
 - **Fix (Server): the `forward_allow` hint in `roamswitch doctor` is shorter.** Traffic from Tailscale to the LAN passes without any setting. Write `forward_allow` only to allow new connections from the LAN to Tailscale.
-
-### 1.10.0 - 2.8.15 (summarized)
-
-Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
 
 **2.8.15**
 
