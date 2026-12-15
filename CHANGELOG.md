@@ -15,6 +15,14 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.20
+
+This release makes the diagnostic display available in all 10 languages and fixes how a Secure Boot key enrollment that is still pending is shown.
+
+- **Fixed: a Secure Boot key enrollment that was still pending was shown as "disabled" in languages other than Japanese.** The text even warned that the system might not boot, so it now matches the steps for enrolling the key.
+- **Fixed: some diagnostic text that was shown only in Japanese is now shown in all 10 languages.** This covers the status diagnostics, the scope of DNS protection, the reason a forward was refused, and the names of secret types.
+- **Changed: internal cleanup.** The static analysis (clippy) findings are cleared and unused dependencies are removed. Behavior does not change.
+
 ### 2.8.19
 
 This release fixes the display and guidance when recovery snapshots are paused.
@@ -34,9 +42,11 @@ This release adds snapshots and restore to the Server, and fixes how the Server 
 - **Fixed: during a package update, the port anomaly guard could block the listener of an updated service as a new program.** A service being updated is no longer blocked, on both the Server and the Client.
 - **Added: when a notification destination refuses a notification, the reason it returned (a short excerpt of the response, with secrets hidden) is recorded.**
 
-### 2.8.17
+### 1.10.0 - 2.8.17 (summarized)
 
-This release adds checks that the recovery snapshots and the file copies (Vault) are usable, and coordination of notifications between products on the same machine.
+Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
+
+**2.8.17**
 
 - **Added (Client): a daily check that the recovery snapshots are usable.** It checks that an LVM snapshot has not become invalid, that a btrfs snapshot still exists and can be read, and that the restore destination has enough free space. A problem is shown in a notification, in `roamswitch doctor`, on the screen, and in the MCP `get_ransomware_recovery_snapshots`. The result means "existence and state checked", not proof that a restore will work.
 - **Added (Client): the contents of the file copies (Vault) are checked.** A SHA-256 of the whole file is recorded when a copy is saved, and the copies are checked against it in small rounds. A damaged copy is notified when it is found twice in a row.
@@ -44,10 +54,6 @@ This release adds checks that the recovery snapshots and the file copies (Vault)
 - **Added: free space at the restore destination is checked before a restore.** If there is less than 1.2 times the total size of the files to restore, nothing is written and the restore is refused.
 - **Changed: when restoring from the Vault, a copy that does not match its recorded SHA-256 is not restored.** This keeps a damaged copy from being put back as it is. Add `--allow-mismatch` to restore it anyway.
 - **Added: the notification coordinator `roamswitch-notify-hub`.** Server, Sensor and PulseGuard running on the same machine ask it before sending, so the same alert is not sent twice to the same kind of destination. When the coordinator is absent or does not answer, each product sends by itself as before, so no alert is lost. `roamswitch doctor` shows one status line. The Client does not ask the coordinator.
-
-### 1.10.0 - 2.8.16 (summarized)
-
-Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
 
 **2.8.16**
 
