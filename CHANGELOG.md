@@ -1832,6 +1832,37 @@ development — see
 <https://lafine.net/roamswitch-sensor-manual.html> for current status and
 setup instructions.
 
+### 1.0.16
+
+This version reports when the gateway's responses get worse, and when this host advertises its own LAN over Tailscale.
+
+- **Added: when the gateway keeps answering worse than usual, one notice is sent (medium), and one more when it recovers (info).** The gateway's round-trip times and whether it answered are kept for a few hours, and the "usual" values carry over a restart. The notice lists, with their times, the changes this Sensor recorded just before, as possible causes. When there are none, it says the cause is unknown and gives commands to check. It only notifies; traffic is not changed. Settings: `infra_health.degrade_enabled` and `infra_health.degrade_checks`.
+- **Added: when this host advertises its own LAN over Tailscale, status, the TUI, exports, metrics and the collector summary show it, and one notice (info) is sent each time the advertised set changes.** Devices that accept subnet routes can send traffic inside the LAN through this host. This was confirmed on Linux devices with accept-routes on; on other systems it depends on the OS. It reads `tailscale debug prefs` and `tailscale status --json`, and needs no root. When RoamSwitch Server or Client runs on the same host, the notice is left to it. Setting: `infra_health.tailscale_lan_check`.
+- **Fixed: when the same address is on two interfaces, the ARP table is now read the same way every time.** This follows roamswitch-core's ARP table, which is now keyed by address and interface. The row of the interface that comes first by name is used.
+- Verification: the workspace tests passed, 1,080 tests, 0 failures (Docker, next to the core of roamswitch-linux 2.8.16).
+
+### 1.0.15
+
+This version adds TLS certificate expiry, Prometheus metrics, and gateway, DNS and NTP health checks.
+
+- **Added: the expiry of certificates on TLS ports found open by an audit is checked (`cert_watch.*`, on by default).** One handshake reads the expiry, names, issuer and whether it is self-signed. Nothing is sent after it, and the certificate is not validated. Within 30 days of expiry (`warn_days`) it is medium; within 7 days (`critical_days`) or expired, high. Each certificate is notified once per threshold, and again after it is renewed. It shows in audit records, scan/diff, exports (CSV, JSON, HTML) and the TUI.
+- **Added: Prometheus metrics (`metrics.*`).** The collector has `GET /metrics`, which needs a read-only Bearer token. When `metrics.textfile_path` is set, the Sensor writes a file for node_exporter's textfile collector (empty by default: nothing is written). No listening port is added.
+- **Added: the gateway, DNS and NTP this host uses are checked (`infra_health.*`, on by default).** The gateway is checked with ICMP echo and the neighbour table. DNS gets one query for a name that never leaves for the internet (the reverse name of 127.0.0.1), and only whether a server answers counts. For NTP, the state of chrony or systemd-timesyncd is read for not synchronised, no reachable source, or clock offset over the limit. Public NTP servers are not queried unless written in `infra_health.ntp_servers`. After `fail_threshold` failures in a row, one notice is sent, and one more on recovery. Severity is medium for one target, high for the gateway or for every DNS server. It shows in status, the TUI, `export infra` and metrics. IPv6 link-local addresses (such as `fe80::1%eth0`) are queried with their interface kept.
+
+### 1.0.14
+
+This version adds ntfy as a notification channel.
+
+- **Added: notifications can go to ntfy (`notify.ntfy_url`, `notify.ntfy_token`).** They carry a title, priority and tags. Priority is 5 for critical, 4 for high, and 3 for medium and info. The body is up to 4096 bytes, cut at a line break when longer. A URL without a topic is refused when it is set. The topic and token are hidden from readers who are not administrators, and are kept out of the operation log and of send-failure messages.
+- **Fixed: a GitHub release could carry packages of an earlier version (1.0.13 carried the deb and rpm of 1.0.11).** A release now carries only that version's files.
+
+### 1.0.13
+
+This version adds auto to the Webhook format and shows what to set right after installing.
+
+- **Changed: `auto` was added to the Webhook format (`notify.webhook_format`) and made the default.** ntfy URLs get only the notice text as plain text; other destinations get JSON. This is the same as Server Edition and PulseGuard. `json` and `text` written in the configuration file are used as they are.
+- **Added: with the settings as installed, audits, device discovery and notifications are all off, so nothing is detected and nothing is notified. This, and the three commands to set first, are shown at the top of `roamswitch-sensor status` and when installing.**
+
 ### 1.0.12
 
 This release adds Telegram as a notification destination and keeps devices that are no longer in use out of the network map.
