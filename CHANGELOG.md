@@ -15,6 +15,18 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.18
+
+This release adds snapshots and restore to the Server, and fixes how the Server works with a Sensor on the same machine and behavior during a package update.
+
+- **Added (Server): the recovery snapshot and restore tool (`roamswitch-ransomware-rollback`) is now in the Server package too.** The same commands as the Client work. On the Server it is not enabled automatically, neither on install nor on update. To enable it, run `sudo systemctl enable --now roamswitch-ransomware-rollback-watch`. While it is not enabled, `roamswitch doctor` shows the steps.
+- **Added: when free disk space is low, no new snapshot is created (Client and Server).** When free space falls below 20% of the used space, creation stops and one notification is sent. It resumes automatically when space returns. Existing snapshots are never deleted. The percentage can be changed with `snapshot_min_free_percent_of_used` (0 turns the check off). For a protected target that is neither btrfs nor LVM, no snapshot is created and `roamswitch doctor` shows the reason.
+- **Added: you can add directories to protect.** Use `sudo roamswitch-ransomware-rollback config set --add-path DIR`. On a Server with no login users, the watch no longer exits with an error and waits until a target is added.
+- **Fixed (Server): the ransomware notification said "the Server does not create snapshots".** It now gives the same guidance as the Client, matched to the file system of the protected target.
+- **Added (Server): when RoamSwitch Sensor is on the same machine, the Server allows the Sensor's control port (50543) automatically.** The order of installation does not matter. A setting you turned off by hand is left alone. When the Sensor is removed, only the allowance added automatically is removed.
+- **Fixed: during a package update, the port anomaly guard could block the listener of an updated service as a new program.** A service being updated is no longer blocked, on both the Server and the Client.
+- **Added: when a notification destination refuses a notification, the reason it returned (a short excerpt of the response, with secrets hidden) is recorded.**
+
 ### 2.8.17
 
 This release adds checks that the recovery snapshots and the file copies (Vault) are usable, and coordination of notifications between products on the same machine.
@@ -35,18 +47,16 @@ This release adds a notice for a Tailscale route that overlaps your own LAN, sha
 - **Fix: starting a daemon with `--help` or an unknown argument started the daemon without showing help.** Run as root, it even installed firewall rules. `--help` now prints the help and exits, and an unknown argument exits with an error. Starting from systemd is unchanged.
 - **Fix (Server): the `forward_allow` hint in `roamswitch doctor` is shorter.** Traffic from Tailscale to the LAN passes without any setting. Write `forward_allow` only to allow new connections from the LAN to Tailscale.
 
-### 2.8.15
+### 1.10.0 - 2.8.15 (summarized)
 
-This release fixes a case where the router could become unreachable over Wi-Fi when wired and Wi-Fi links were connected at the same time.
+Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
+
+**2.8.15**
 
 - **Fix: on a machine connected by both wired and Wi-Fi, the pinned MAC address of the router could belong to the other link, and the router became unreachable over Wi-Fi.** The router's MAC address is now looked up and pinned per interface. When the interface used for traffic changes, the pin is recreated. A pin RoamSwitch set itself is no longer counted as an answer from the router.
 - **Fix: the gateway pin is also removed or recreated on a manual Open, when an override expires, and when the protection level is changed over IPC.**
 - **Fix: the ARP baseline table is now keyed by IP address and interface.** The Server's network_watch does the same.
 - **Fix: `rp_filter` is set to 2 only while two or more up links share the same IPv4 subnet.** It returns to 1 when the sharing ends. The Server behaves the same.
-
-### 1.10.0 - 2.8.14 (summarized)
-
-Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
 
 **2.8.14**
 
