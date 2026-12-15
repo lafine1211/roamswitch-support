@@ -15,6 +15,15 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.16
+
+This release adds a notice for a Tailscale route that overlaps your own LAN, shares the Server's notification state, and fixes what happens when a daemon is started with `--help`.
+
+- **Added: a notice, in notifications and in a `roamswitch doctor` row, when a Tailscale route overlaps your own LAN.** When accepting routes is enabled, another node advertises a directly connected LAN, and traffic to your router goes through tailscale0, the notice has a high severity. When you advertise your own directly connected LAN, it is informational. This applies to both the Client and the Server, and a resolution notice is sent once.
+- **Added (Server): whether notifications can be delivered is now written to `/run/roamswitch-presence/server.json`.** It holds the kind of notification destination, the maintenance window, and a heartbeat. It is rewritten immediately when maintenance starts or ends and when the destination changes. No secrets are written. PulseGuard reads it to tell whether the Server's notifications arrive. Older PulseGuard behaves as before.
+- **Fix: starting a daemon with `--help` or an unknown argument started the daemon without showing help.** Run as root, it even installed firewall rules. `--help` now prints the help and exits, and an unknown argument exits with an error. Starting from systemd is unchanged.
+- **Fix (Server): the `forward_allow` hint in `roamswitch doctor` is shorter.** Traffic from Tailscale to the LAN passes without any setting. Write `forward_allow` only to allow new connections from the LAN to Tailscale.
+
 ### 2.8.15
 
 This release fixes a case where the router could become unreachable over Wi-Fi when wired and Wi-Fi links were connected at the same time.

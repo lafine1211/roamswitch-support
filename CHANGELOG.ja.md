@@ -15,6 +15,15 @@ Linux 版（別系列）でバージョン番号は独立しています。
 Linux 版（systemd + nftables）。apt / dnf / zypper で配布（GPG 署名）。
 詳しくは <https://lafine.net/linux>。
 
+### 2.8.16
+
+Tailscale の経路が自分の LAN と重なるときの知らせと、Server の通知の状態の共有を足し、デーモンに `--help` を付けたときの動作を直した版です。
+
+- **追加: Tailscale の経路が自分の LAN と重なるときに、通知と `roamswitch doctor` の行で知らせます。** 経路を受け取る設定で、ほかのノードが直結の LAN を広告し、ルーターへの通信が tailscale0 に向かうときは、重要度を高くして知らせます。自分の直結の LAN を広告しているときは、情報として知らせます。Client と Server の両方です。解消したときにも 1 回知らせます。
+- **追加(Server): 通知を届けられる状態かどうかを、`/run/roamswitch-presence/server.json` に書きます。** 通知先の種類、メンテナンスの時間帯、ハートビートです。メンテナンスの開始と終了、通知先の変化は、すぐ書き直します。秘密は書きません。PulseGuard が、Server の通知が届くかどうかを見分けるために読みます。古い PulseGuard の動作は変わりません。
+- **修正: デーモンに `--help` や知らない引数を付けると、ヘルプを出さずに起動していました。** root で起動すると、ファイアウォールの規則まで入れていました。`--help` はヘルプを出して終了し、知らない引数は、エラーで終了します。systemd からの起動は変わりません。
+- **修正(Server): `roamswitch doctor` の `forward_allow` の案内を、短くしました。** Tailscale から LAN への通信は設定なしで通ります。LAN から Tailscale へ新しくつなぐ向きを通したいときだけ、`forward_allow` に書きます。
+
 ### 2.8.15
 
 有線と Wi-Fi に同時につないだとき、Wi-Fi でルーターに届かなくなることがあったのを直した版です。
