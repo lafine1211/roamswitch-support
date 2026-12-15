@@ -15,6 +15,17 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.17
+
+This release adds checks that the recovery snapshots and the file copies (Vault) are usable, and coordination of notifications between products on the same machine.
+
+- **Added (Client): a daily check that the recovery snapshots are usable.** It checks that an LVM snapshot has not become invalid, that a btrfs snapshot still exists and can be read, and that the restore destination has enough free space. A problem is shown in a notification, in `roamswitch doctor`, on the screen, and in the MCP `get_ransomware_recovery_snapshots`. The result means "existence and state checked", not proof that a restore will work.
+- **Added (Client): the contents of the file copies (Vault) are checked.** A SHA-256 of the whole file is recorded when a copy is saved, and the copies are checked against it in small rounds. A damaged copy is notified when it is found twice in a row.
+- **Added (Client): `verify-restore` tries an actual restore.** It takes one small file out of the snapshot, checks that it matches the original, and deletes the extracted file.
+- **Added: free space at the restore destination is checked before a restore.** If there is less than 1.2 times the total size of the files to restore, nothing is written and the restore is refused.
+- **Changed: when restoring from the Vault, a copy that does not match its recorded SHA-256 is not restored.** This keeps a damaged copy from being put back as it is. Add `--allow-mismatch` to restore it anyway.
+- **Added: the notification coordinator `roamswitch-notify-hub`.** Server, Sensor and PulseGuard running on the same machine ask it before sending, so the same alert is not sent twice to the same kind of destination. When the coordinator is absent or does not answer, each product sends by itself as before, so no alert is lost. `roamswitch doctor` shows one status line. The Client does not ask the coordinator.
+
 ### 2.8.16
 
 This release adds a notice for a Tailscale route that overlaps your own LAN, shares the Server's notification state, and fixes what happens when a daemon is started with `--help`.
@@ -33,9 +44,11 @@ This release fixes a case where the router could become unreachable over Wi-Fi w
 - **Fix: the ARP baseline table is now keyed by IP address and interface.** The Server's network_watch does the same.
 - **Fix: `rp_filter` is set to 2 only while two or more up links share the same IPv4 subnet.** It returns to 1 when the sharing ends. The Server behaves the same.
 
-### 2.8.14
+### 1.10.0 - 2.8.14 (summarized)
 
-This release fixes notices right after installation and problems of the Server on arm64, and adds a forwarding setting for a Tailscale subnet router.
+Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
+
+**2.8.14**
 
 - **Fixed: in the first check right after installation, a file that could not be checked in time was reported one notice per file.** They are now reported together in one notice (a single file is reported in the same wording as before). A file that could not be checked is never treated as having no problem. Only the files found in the first round are treated as files that were there before.
 - **Fixed (Server): on a kernel without the BPF tracing feature, the execution record (eBPF) could not be loaded and failed at every start.** Such a kernel is now recognized, the feature is not used, and `roamswitch doctor` says why. On a kernel without type information, a basic version is used. The record of the load is kept in `/var/lib/roamswitch/exec_witness_load.log`.
@@ -44,10 +57,6 @@ This release fixes notices right after installation and problems of the Server o
 - **Changed (Server): the ports that sshd listens on are added to `ssh_ports` automatically only when `ssh_ports` has its default value.** A `ssh_ports` you wrote yourself is used as it is.
 - **Added (Server): the setting `forward_allow`, which names the directions in which forwarding is allowed (empty by default, so nothing changes).** Write one direction as `incoming>outgoing`, and add `@` and an address range to narrow the destination (for example `tailscale0>eth0@192.168.3.0/24,eth0>tailscale0`; IPv4, IPv6 and several ranges can be written). Traffic that comes in from an interface written as the incoming side is forwarded only in the directions and ranges written. It is meant for using the machine as a Tailscale subnet router. An invalid entry is refused when saving. Adding this setting is recorded as a change that weakens the settings. `roamswitch doctor` lists the directions allowed, warns when forwarding is disabled or an interface is missing, and, on a setup that looks like a Tailscale subnet router, suggests a direction that is not written yet (it never enables one by itself).
 - **Fixed: the description of `roamswitch scan-images` now matches what it does.** An Ubuntu image is checked too.
-
-### 1.10.0 - 2.8.13 (summarized)
-
-Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
 
 **2.8.13 〜 2.6.0**
 
