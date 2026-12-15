@@ -1723,6 +1723,16 @@ development — see
 <https://lafine.net/roamswitch-sensor-manual.html> for current status and
 setup instructions.
 
+### 1.0.17
+
+This version reads the state of this host's own links. It also stops sending the same notification twice when RoamSwitch runs on the same host.
+
+- **Added: the state of this host's own links is read every minute (`infra_health.link_check`, on by default).** It reads the state and counters under `/sys/class/net`, `ethtool` for wired links and `iw` for Wi-Fi (`/proc/net/wireless` when `iw` is missing). It needs no root and only reads. Link drops and returns, changes of speed and duplex, rising error counters, changes of the Wi-Fi access point and channel, and a clear drop in signal or transmit bitrate are recorded with their time. The records appear in `status`, the TUI, `export infra` and the metrics, and the gateway-degradation notice lists them as possible causes.
+- **Added: only two link conditions are notified on their own.** One is a wired speed lower than both ends support; the other is a link that keeps dropping and coming back within a short time. Each is notified once (medium), and once more when it settles (info). The notice does not assert a cause; it says where to check and which commands to run. When the other device itself offers only that speed, there is no notice, only one line on the status screen. It only notifies and does not change any traffic.
+- **Changed: the notice that this host advertises its own LAN over Tailscale is now medium instead of info.** It arrives with the default `notify.min_severity`.
+- **Added: when RoamSwitch for Linux 2.8.17 or later (Client or Server) runs on the same host, the notices for a gateway MAC change, a rogue DHCP server and a rogue IPv6 router are not sent twice to the same kind of channel.** Before sending, the Sensor asks RoamSwitch's notification coordinator (`roamswitch-notify-hub`) which of the two sends it. When the coordinator is not running or does not answer, the Sensor sends them itself, as before.
+- Verification: all workspace tests passed and clippy reported 0 findings (Docker, with the core of roamswitch-linux 2.8.17 alongside).
+
 ### 1.0.16
 
 This version reports when the gateway's responses get worse, and when this host advertises its own LAN over Tailscale.
@@ -1740,14 +1750,7 @@ This version adds TLS certificate expiry, Prometheus metrics, and gateway, DNS a
 - **Added: Prometheus metrics (`metrics.*`).** The collector has `GET /metrics`, which needs a read-only Bearer token. When `metrics.textfile_path` is set, the Sensor writes a file for node_exporter's textfile collector (empty by default: nothing is written). No listening port is added.
 - **Added: the gateway, DNS and NTP this host uses are checked (`infra_health.*`, on by default).** The gateway is checked with ICMP echo and the neighbour table. DNS gets one query for a name that never leaves for the internet (the reverse name of 127.0.0.1), and only whether a server answers counts. For NTP, the state of chrony or systemd-timesyncd is read for not synchronised, no reachable source, or clock offset over the limit. Public NTP servers are not queried unless written in `infra_health.ntp_servers`. After `fail_threshold` failures in a row, one notice is sent, and one more on recovery. Severity is medium for one target, high for the gateway or for every DNS server. It shows in status, the TUI, `export infra` and metrics. IPv6 link-local addresses (such as `fe80::1%eth0`) are queried with their interface kept.
 
-### 1.0.14
-
-This version adds ntfy as a notification channel.
-
-- **Added: notifications can go to ntfy (`notify.ntfy_url`, `notify.ntfy_token`).** They carry a title, priority and tags. Priority is 5 for critical, 4 for high, and 3 for medium and info. The body is up to 4096 bytes, cut at a line break when longer. A URL without a topic is refused when it is set. The topic and token are hidden from readers who are not administrators, and are kept out of the operation log and of send-failure messages.
-- **Fixed: a GitHub release could carry packages of an earlier version (1.0.13 carried the deb and rpm of 1.0.11).** A release now carries only that version's files.
-
-### 0.2.1 - 1.0.13 (summarized)
+### 0.2.1 - 1.0.14 (summarized)
 
 The full text of each item is in this file's git history.
 
@@ -1798,7 +1801,9 @@ The full text of each item is in this file's git history.
   - **Fixed: `--version` of `roamswitch-sensor-daemon`, `roamswitch-sensor-collector` and `roamswitch-sensor-tui` started the program itself instead of printing the version.** They now print "<name> <version>" and exit. (1.0.8)
   - **Fixed: `config set` now stores a value that looks like a number (such as the chat ID `-100123`) as is in a string setting.** It used to be refused as the wrong type. (1.0.12)
   - **Added: with the settings as installed, audits, device discovery and notifications are all off, so nothing is detected and nothing is notified. This, and the three commands to set first, are shown at the top of `roamswitch-sensor status` and when installing.** (1.0.13)
+  - **Added: notifications can go to ntfy (`notify.ntfy_url`, `notify.ntfy_token`).** They carry a title, priority and tags. Priority is 5 for critical, 4 for high, and 3 for medium and info. The body is up to 4096 bytes, cut at a line break when longer. A URL without a topic is refused when it is set. The topic and token are hidden from readers who are not administrators, and are kept out of the operation log and of send-failure messages. (1.0.14)
 - **Installation and dependencies**
+  - **Fixed: a GitHub release could carry packages of an earlier version (1.0.13 carried the deb and rpm of 1.0.11).** A release now carries only that version's files. (1.0.14)
   - **Fixed: postinst said "started successfully" even when the service could not start.** It uses `deb-systemd-invoke` when present (following policy-rc.d) and reports only after checking whether the service actually started. It also says the probes are off by default. (1.0.5)
   - **Changed: the license is now stated as Proprietary to match the actual terms, and the deb and rpm ship the Sensor terms of use (EULA)** (`/usr/share/doc/roamswitch-sensor/copyright`). (1.0.5)
   - **Changed: the bundled roamswitch-core now matches Linux 1.17.24 (1.0.4) and 1.17.37 (1.0.5).** The 1.0.4 change is internal, for the components that `UpdateComponents` gained (`node_runtime_cve_map` and `epss_scores`); the Sensor fetches neither. (1.0.4, 1.0.5)
