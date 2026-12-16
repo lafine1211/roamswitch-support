@@ -1074,6 +1074,19 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.15
+
+This release fixes how ending and resuming work after a process is stopped, and adds keeping the Vault after a detection. Updating to this version replaces the helper.
+
+- **Fixed: `sudo RoamSwitch frozen end all` and "End all" in the menu also ended the interactive shell that had been stopped together with the process in a question's "stop".** The ssh connection could be dropped. The shell is now resumed after the other processes are ended.
+- **Fixed: the app could not be quit while a question window was open.** "Quit" in the menu bar was gray and Cmd-Q did nothing. From the menu, Cmd-Q, and the quit at logout or restart, the open windows are now closed without an answer and the app quits. Stopped processes stay stopped and can be resumed from the menu and the CLI.
+- **Fixed: the size and position of the question window changed from time to time.** The size is now fixed and the window opens at its previous position. The "stopped" window closes itself when the process is resumed or ended from the CLI or the menu.
+- **Fixed: the "stop" you choose in a question is now recorded in the operation record as a manual operation (manual, ask_stop).** It used to be recorded as an automatic one. The limit on automatic responses still applies to this "stop", as before. The explanation in the limit window is corrected to match (10 languages).
+- **Fixed: after the app was restarted, resuming or ending from the menu or the CLI did not record how many seconds the process had been stopped.** It is now recorded, using a small file (`question_stops.json`, readable only by you, without paths, discarded after a day).
+- **Fixed: "Settings…" (⌘,) in the app menu opened an empty settings window.** The item is removed. RoamSwitch's settings are in the menu bar menu.
+- **Fixed: when ransomware was detected, the helper did not write the mark that stops the eviction and cleanup of old Vault copies for 7 days.** At each detection the helper now writes the mark, and the ES extension stops eviction and cleanup for 7 days.
+- **Fixed: the descriptions of the MCP knowledge and feature-specification tools did not match the implementation.** The number of items is now 28, and the Air-Gap release is described as "a low-confidence isolation is released after 10 minutes; the others stay until a person releases them".
+
 ## 2.4.14
 
 This release improves the Tailscale and gateway checks, adds a body format to event-forwarding webhooks, and adds a question before a process is paused.
@@ -1096,16 +1109,11 @@ This release reduces writes to the SSD and the CPU use of the scans after launch
 - **Changed: the process-start record is written to disk less often.** The lines of the record used to be written one at a time; they are now written in one write per batch, and the synchronization to disk (`fsync`) happens once every 5 seconds. On a machine that starts hundreds of processes a second, the number of writes falls to a few hundredths. The content of the record and the tamper-evidence chain are unchanged. If the power is cut suddenly, at most a few seconds of the record can be lost.
 - **Changed: in the scans of the watched project folders, the listing of a folder that has not changed since the last scan is no longer read again.** For each folder, the previous listing (the subfolders and only the names of the files the checks look for) is saved together with the mark of the folder (inode, modification time, change time), and is used only when the mark is the same. It is saved in `~/Library/Application Support/RoamSwitch/scan_dir_index.json` (readable only by you). A listing older than 24 hours, one saved by another version of the app, and a folder that contains a symbolic link are read again instead. What is checked and the result are unchanged.
 
-## 2.4.12
-
-This release lowers the CPU use of the first scan after a restart.
-
-- **Changed: in the scans of the watched project folders, the results of the checks on files that have not changed are now saved to disk.** Before, the first scan after every restart read all the files again. Only a summary of the result (such as the names and versions of dependencies) is saved; the text of scripts and the contents of files are not. A saved result is used only when the size, the modification time and the change time of the file are all the same and the result was saved less than 24 hours ago. When the version of the app changes, every saved result is discarded. It is saved in `~/Library/Application Support/RoamSwitch/scan_result_cache.json` (readable only by you).
-
-## 1.10.0 - 2.4.11 (summarized)
+## 1.10.0 - 2.4.12 (summarized)
 
 The contents of these releases, grouped by theme. The full text of each entry is in this file's git history.
 
+- **Changed: in the scans of the watched project folders, the results of the checks on files that have not changed are now saved to disk.** Before, the first scan after every restart read all the files again. Only a summary of the result (such as the names and versions of dependencies) is saved; the text of scripts and the contents of files are not. A saved result is used only when the size, the modification time and the change time of the file are all the same and the result was saved less than 24 hours ago. When the version of the app changes, every saved result is discarded. It is saved in `~/Library/Application Support/RoamSwitch/scan_result_cache.json` (readable only by you).
 - **Ransomware detection**
   - The ransomware rules no longer suspend processes. On a detection they raise Air-Gap and send a notice. Canary-file and manual suspends are unchanged. Releasing quarantine no longer resumes processes that were suspended. (2.3.0)
   - Some shapes of the ransomware rules are now only recorded in the notification history and the incident timeline. No Air-Gap, popup, external notice or SIEM forwarding. Settings and the UI cannot change this set. (2.3.0)
