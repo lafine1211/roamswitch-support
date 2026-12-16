@@ -1750,6 +1750,14 @@ development — see
 <https://lafine.net/roamswitch-sensor-manual.html> for current status and
 setup instructions.
 
+### 1.0.18
+
+This version lets the Sensor's notices be sent through the channels of RoamSwitch Server on the same host.
+
+- **Added: when RoamSwitch for Linux Server 2.8.21 or later runs on the same host, the Sensor's notices can be sent through the Server's channels (Webhook, ntfy, Telegram, LINE).** The Sensor does not send the kinds the Server took over. It sends the kinds the Server could not take, and syslog, itself. When the Server cannot be reached, the Sensor sends everything itself, as before. `status` shows the kinds sent through the Server's channels.
+- **Fixed: the body sent to ntfy is now at most 4000 bytes.** ntfy treats a body of exactly 4096 bytes as over the limit and turns it into an attachment, and a server that does not accept attachments answers 400.
+- Verification: all workspace tests passed and clippy reported 0 findings (Docker, with the core of roamswitch-linux 2.8.21 alongside). In a VM with Server and Sensor on the same host, the Sensor's notices arrived through the Server's channels.
+
 ### 1.0.17
 
 This version reads the state of this host's own links. It also stops sending the same notification twice when RoamSwitch runs on the same host.
@@ -1769,15 +1777,7 @@ This version reports when the gateway's responses get worse, and when this host 
 - **Fixed: when the same address is on two interfaces, the ARP table is now read the same way every time.** This follows roamswitch-core's ARP table, which is now keyed by address and interface. The row of the interface that comes first by name is used.
 - Verification: the workspace tests passed, 1,080 tests, 0 failures (Docker, next to the core of roamswitch-linux 2.8.16).
 
-### 1.0.15
-
-This version adds TLS certificate expiry, Prometheus metrics, and gateway, DNS and NTP health checks.
-
-- **Added: the expiry of certificates on TLS ports found open by an audit is checked (`cert_watch.*`, on by default).** One handshake reads the expiry, names, issuer and whether it is self-signed. Nothing is sent after it, and the certificate is not validated. Within 30 days of expiry (`warn_days`) it is medium; within 7 days (`critical_days`) or expired, high. Each certificate is notified once per threshold, and again after it is renewed. It shows in audit records, scan/diff, exports (CSV, JSON, HTML) and the TUI.
-- **Added: Prometheus metrics (`metrics.*`).** The collector has `GET /metrics`, which needs a read-only Bearer token. When `metrics.textfile_path` is set, the Sensor writes a file for node_exporter's textfile collector (empty by default: nothing is written). No listening port is added.
-- **Added: the gateway, DNS and NTP this host uses are checked (`infra_health.*`, on by default).** The gateway is checked with ICMP echo and the neighbour table. DNS gets one query for a name that never leaves for the internet (the reverse name of 127.0.0.1), and only whether a server answers counts. For NTP, the state of chrony or systemd-timesyncd is read for not synchronised, no reachable source, or clock offset over the limit. Public NTP servers are not queried unless written in `infra_health.ntp_servers`. After `fail_threshold` failures in a row, one notice is sent, and one more on recovery. Severity is medium for one target, high for the gateway or for every DNS server. It shows in status, the TUI, `export infra` and metrics. IPv6 link-local addresses (such as `fe80::1%eth0`) are queried with their interface kept.
-
-### 0.2.1 - 1.0.14 (summarized)
+### 0.2.1 - 1.0.15 (summarized)
 
 The full text of each item is in this file's git history.
 
@@ -1803,6 +1803,7 @@ The full text of each item is in this file's git history.
   - **Added: `network-threats` output can be filtered with closed fields, no regular expressions** (`--filter`, `--filter-or`). (1.0.10)
   - The default is unchanged: `schedule.full_sweep_every_hours` stays 0 (every run scans the whole range). (1.0.10)
   - **Fixed: the no-login check test now passes on a machine that runs other services, such as Ollama or CUPS.** The test scans the whole loopback, so checks also ran on ports other than 6379 and the count did not match (a test-only change; behavior is unchanged). (1.0.11)
+  - **Added: the expiry of certificates on TLS ports found open by an audit is checked (`cert_watch.*`, on by default).** One handshake reads the expiry, names, issuer and whether it is self-signed. Nothing is sent after it, and the certificate is not validated. Within 30 days of expiry (`warn_days`) it is medium; within 7 days (`critical_days`) or expired, high. Each certificate is notified once per threshold, and again after it is renewed. It shows in audit records, scan/diff, exports (CSV, JSON, HTML) and the TUI. (1.0.15)
 - **Pairing and the control API**
   - **Fixed: on a newly installed Sensor, the control API's TLS dropped from required to optional at the restart after the first pairing.** The same happened after unpairing (an empty `trusted_endpoints.json` stays behind). Only a Sensor that paired devices with an old version is now moved to the old settings. A Sensor installed with the previous version and already paired cannot be told apart from an old one, so it stays optional. Run `sudo roamswitch-sensor config set control.tls required` and restart the daemon. (1.0.7)
   - **Fixed: on a Sensor with nmap, the pairing answer waited for the nmap that looks up the device's MAC.** Without DNS it took 13 seconds, so `sensor pair` on the device failed at 10 seconds while the Sensor had registered the device as trusted. The answer is now sent first and the MAC looked up afterwards (the nmap that looks up one device's MAC gets `-n` and a 5-second timeout). For a few seconds after pairing, the device's record has no MAC. (1.0.7)
@@ -1819,6 +1820,8 @@ The full text of each item is in this file's git history.
   - **Added: a notification when the daemon or the collector exits abnormally and systemd starts it again.** The daemon sends one notification (high) and one operation-log entry; the collector sends one to the channels of notify set. A crash loop is bundled into one an hour with the count. When either stops responding for 30 seconds, systemd ends and restarts it. Nothing is sent for `systemctl restart`, an update or a stop. (1.0.6)
   - **Changed: when the settings are broken at start, the last settings read correctly (`config.json.last-good`) are used.** (1.0.6)
   - **Fixed: a Sensor past its offline limit (`lockdown_after_offline_days`) locked down right after start without ever sending to the collector.** For 10 minutes after start it no longer locks down even past the limit, and sends to the collector on every tick. When a send is accepted, the limit counts again from then; when nothing gets through, it locks down as before (a stolen Sensor also runs for up to 10 minutes after start). (1.0.6)
+  - **Added: Prometheus metrics (`metrics.*`).** The collector has `GET /metrics`, which needs a read-only Bearer token. When `metrics.textfile_path` is set, the Sensor writes a file for node_exporter's textfile collector (empty by default: nothing is written). No listening port is added. (1.0.15)
+  - **Added: the gateway, DNS and NTP this host uses are checked (`infra_health.*`, on by default).** The gateway is checked with ICMP echo and the neighbour table. DNS gets one query for a name that never leaves for the internet (the reverse name of 127.0.0.1), and only whether a server answers counts. For NTP, the state of chrony or systemd-timesyncd is read for not synchronised, no reachable source, or clock offset over the limit. Public NTP servers are not queried unless written in `infra_health.ntp_servers`. After `fail_threshold` failures in a row, one notice is sent, and one more on recovery. Severity is medium for one target, high for the gateway or for every DNS server. It shows in status, the TUI, `export infra` and metrics. IPv6 link-local addresses (such as `fe80::1%eth0`) are queried with their interface kept. (1.0.15)
 - **Display language and output**
   - **Fixed: English `diff` used the plural even for one newly opened port ("newly open ports 80").** One port now reads "newly open port 80", and two or more "newly open ports 80,443". The count of "masked answer summaries" in the LLM explanation, and "and N more" after the KEV CVEs in French and Italian, now use the form that matches the number too. (1.0.8)
   - **Fixed: the display language.** With `language` set, the CLI follows it too (the locale when empty). The audit log (`audit-log`, the TUI, the HTML report), finding titles, descriptions and recommendations, CLI and TUI errors and `config set` errors are shown in the reader's language (earlier records and CVE findings keep the text they were recorded with). Results of audits requested by RoamSwitch carry keys so the requesting device can render them in its display language. Notifications to webhooks, syslog and the collector are in the Sensor's language, with word forms that match the number. The collector's CLI and notifications are in the host's language, and its dashboard is available in 10 languages. (1.0.6)
