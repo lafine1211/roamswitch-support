@@ -1067,6 +1067,21 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.14
+
+This release improves the Tailscale and gateway checks, adds a body format to event-forwarding webhooks, and adds a question before a process is paused.
+
+- **New: RoamSwitch tells you when a Tailscale subnet route overlaps this Mac's LAN.** With an overlap, traffic to LAN devices can be sent to the Tailscale side. The notice and diagnostic texts support 10 languages. When you only leave the LAN, it no longer sends "back on the LAN", and when Tailscale stops and returns, the same finding is not notified again.
+- **Changed: the gateway ARP pin uses the interface that the default route leaves through.** The gateway IP and the interface are read together, so they stay consistent when Wi-Fi and wired are both connected. The same gateway IP on a network with a different Wi-Fi name is told apart as another network and pinned again. While a pin is in place, the ping is skipped. The helper's emergency reset also removes pins that carry an interface.
+- **New: the event-forwarding webhook has a body format (auto, json, text).** The default, auto, sends text with priority and tags to an ntfy URL and JSON to other URLs. The values and the default are the same as in the Linux Server, Sensor and PulseGuard.
+- **New: a question before a process is paused.** For a finding of a kind that the rules do not stop, RoamSwitch asks instead of pausing; pausing happens only when you choose it. Settings has a list of "programs that are not asked about", with removal (administrator authentication is required). Paused processes can also be listed, resumed and ended over ssh with `sudo RoamSwitch frozen list`, `resume` and `end`. The seconds a process was paused are recorded for a resume or an end from the CLI or the menu as well. The texts support 10 languages.
+- **Changed: the folder in which the Endpoint Security extension passes events is placed on a RAM disk that the helper creates, so nothing is written to the SSD.** If the RAM disk cannot be created, the previous on-disk folder is used.
+- **Changed: when a Tailscale utun changes, the pf rules are rebuilt at once instead of waiting for the 60-second check.** The check remains as a backup.
+- **Changed: the notice for downloading Pickle-format models is combined into one notice per scan.** The text for a single file is unchanged.
+- **Changed: on a machine without Docker, `which` is no longer run every 20 seconds.** A not-found result is remembered for 5 minutes, and common locations (OrbStack, Colima, `~/.docker` and others) and sockets are searched.
+- **Fixed: plural forms in English, German, Spanish, French, Italian and Portuguese.** The singular is now used in "N other folders", "N other lines", "N more to reach maximum security" and "N original files deleted" in the surge record.
+- **Fixed: problems found in the checks on a virtual machine.** The "stop" whose writer had already exited, the CLI's exit record, the pause-reason text, the re-read of the settings screen, and the CLI warning.
+
 ## 2.4.13
 
 This release reduces writes to the SSD and the CPU use of the scans after launch.
@@ -1080,14 +1095,7 @@ This release lowers the CPU use of the first scan after a restart.
 
 - **Changed: in the scans of the watched project folders, the results of the checks on files that have not changed are now saved to disk.** Before, the first scan after every restart read all the files again. Only a summary of the result (such as the names and versions of dependencies) is saved; the text of scripts and the contents of files are not. A saved result is used only when the size, the modification time and the change time of the file are all the same and the result was saved less than 24 hours ago. When the version of the app changes, every saved result is discarded. It is saved in `~/Library/Application Support/RoamSwitch/scan_result_cache.json` (readable only by you).
 
-## 2.4.11
-
-This release reduces the total CPU use of the periodic scans after launch.
-
-- **Changed: the four checks that walk the watched project folders (the lockfile tamper watch, the package CVE check, the install-script check and the package-name check) walked the same folder tree separately; they now share a listing made by one walk.** A file that has not changed since the last time is not read again, and the earlier result of the check is used (only when its size, modification time and change time are all the same). The lockfile tamper watch still compares the hash every time. A check you start yourself, such as "Scan now", still reads for itself. What is checked and the result are unchanged.
-- **Changed: the lockfile watch no longer follows a symbolic link that points outside the watched folder.** If a lockfile is replaced by such a link, it is reported as missing.
-
-## 1.10.0 - 2.4.10 (summarized)
+## 1.10.0 - 2.4.11 (summarized)
 
 The contents of these releases, grouped by theme. The full text of each entry is in this file's git history.
 
@@ -1259,6 +1267,7 @@ The contents of these releases, grouped by theme. The full text of each entry is
   - Fixed: on a machine that starts many programs, RoamSwitch could keep using a lot of CPU. The watch on the execution log parsed every provenance-check record that is written each time a process starts (hundreds of lines a second), although none of them is used for detection. These two kinds of records are now left out of the watch. (2.4.5)
   - Changed: reading the time in the execution-record analysis is lighter, which lowers the CPU use of the running app. (2.4.4)
   - Changed: the app uses less CPU while it runs. The regular expressions used to mask secrets, the log time formats, the process-name checks and the result of the listening-socket scan are now reused instead of being rebuilt. What is detected does not change. (2.4.3)
+  - In the periodic scans after launch, the four checks that walk the watched project folders share one list made by a single walk. A file unchanged since the last scan is not read again; the previous result is used. The lockfile watch does not follow symbolic links that point outside the watched folder. (2.4.11)
 - **Link protection and the link and email-address checks**
   - Added: about 100 suffixes that only governments, universities and similar bodies of a country can register were added to the exceptions of the link guard (the link guard extension is now 1.8.10). (2.4.4)
   - Fixed: the link guard extension no longer holds up connection decisions while it re-reads the feed. The re-read now runs outside the lock and the finished table is swapped in. What you see does not change. (2.4.1)
