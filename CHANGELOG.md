@@ -15,6 +15,13 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.24
+
+This release fixes a false detection in the judgment of autostart entries and adds how to close an item to the "action" items of the daily report.
+
+- **Fixed: the judgment of startup scripts and autostart entries split the value of an assignment that contains a command substitution (such as `fn="$(mktemp /tmp/...)"`) at spaces, and read an argument inside the substitution as the program being run.** Quotes and command substitutions are now read as one word, and what is inside a substitution is judged as the command it runs. This applies to both the Client and the Server. Files delivered unchanged by a package have not been reported since 2.8.10; this fix matters for startup scripts that an administrator has edited (the false detection of `/etc/init.d/x11-common` in Masane-sama's No.71).
+- **Added: the "action" items of the daily report now also say how to mark an item as confirmed and close it, once the action is done or you have checked that there is no problem.** The command is `sudo roamswitch incidents ack <ID> --reason '…'`. The text supports 10 languages.
+
 ### 2.8.23
 
 This release stops ending the interactive shell that was frozen together with a detected process when frozen processes are ended, and adds a record of ssh logins.
@@ -33,15 +40,7 @@ This release attaches changes that other products made just before a worsening t
 - **Added: Server, Sensor and PulseGuard running on the same machine record changes in settings and state with the notification coordinator, and a notice of a worsening carries the earlier changes as candidate causes.** The candidates are changes from 30 minutes before the notice up to the moment it is sent, only those that match the combination of products, up to 4. For example, when Sensor reports that the gateway stopped responding, a firewall change that Server made just before it is listed. When the coordinator is not running, the notice arrives without candidates and without delay. The texts support 10 languages, including Japanese and English.
 - **Added (Server): changes to the operation record, to settings and to the Tailscale advertisement are recorded, and the notices for a notification that could not be sent, an abnormal exit, steadily growing memory and repeated restarts carry candidates.** The Client daemon records changes as well.
 
-### 2.8.21
-
-This release lets the Server's notification destinations send the alerts of a Sensor and PulseGuard on the same machine.
-
-- **Added (Server): when RoamSwitch Sensor or PulseGuard runs on the same machine, their alerts can be sent through the Server's destinations (Webhook, ntfy, Telegram, LINE).** For a destination the Server cannot send to, or when the Server is stopped, each product sends by itself. `roamswitch doctor` shows how many alerts were relayed.
-- **Fixed: a one-line notification sent to ntfy showed the same sentence in both the title and the body.** It is now sent as a title and a body.
-- **Fixed: a notification sent to ntfy could be refused by an ntfy server that does not accept attachments when the body was exactly at the size limit.** The body limit now leaves a small margin (ntfy and the text format of Webhook).
-
-### 1.10.0 - 2.8.20 (summarized)
+### 1.10.0 - 2.8.21 (summarized)
 
 Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
 
@@ -58,6 +57,9 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 - **Fixed: a Secure Boot key enrollment that was still pending was shown as "disabled" in languages other than Japanese.** The text even warned that the system might not boot, so it now matches the steps for enrolling the key.
 - **Fixed: some diagnostic text that was shown only in Japanese is now shown in all 10 languages.** This covers the status diagnostics, the scope of DNS protection, the reason a forward was refused, and the names of secret types.
 - **Changed: internal cleanup.** The static analysis (clippy) findings are cleared and unused dependencies are removed. Behavior does not change.
+- **Added (Server): when RoamSwitch Sensor or PulseGuard runs on the same machine, their alerts can be sent through the Server's destinations (Webhook, ntfy, Telegram, LINE).** For a destination the Server cannot send to, or when the Server is stopped, each product sends by itself. `roamswitch doctor` shows how many alerts were relayed.
+- **Fixed: a one-line notification sent to ntfy showed the same sentence in both the title and the body.** It is now sent as a title and a body.
+- **Fixed: a notification sent to ntfy could be refused by an ntfy server that does not accept attachments when the body was exactly at the size limit.** The body limit now leaves a small margin (ntfy and the text format of Webhook).
 - **Added: when a notification destination refuses a notification, the reason it returned (a short excerpt of the response, with secrets hidden) is recorded.**
 
 **2.8.17**
