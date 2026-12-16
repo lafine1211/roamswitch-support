@@ -1087,6 +1087,7 @@ This release fixes how ending and resuming work after a process is stopped, and 
 - **Fixed: "Settings…" (⌘,) in the app menu opened an empty settings window.** The item is removed. RoamSwitch's settings are in the menu bar menu.
 - **Fixed: when ransomware was detected, the helper did not write the mark that stops the eviction and cleanup of old Vault copies for 7 days.** At each detection the helper now writes the mark, and the ES extension stops eviction and cleanup for 7 days.
 - **Fixed: the descriptions of the MCP knowledge and feature-specification tools did not match the implementation.** The number of items is now 28, and the Air-Gap release is described as "a low-confidence isolation is released after 10 minutes; the others stay until a person releases them".
+- **Fixed: with the event-forwarding webhook body format set to auto, plain text was sent to an ntfy URL that has templating enabled (`tpl`, `template`, `x-template`), and ntfy rejected it with 400 ("message body must be JSON if templating is enabled").** JSON is now sent to such an ntfy URL. When the value is 0, no or false, plain text is still sent.
 
 ## 2.4.14
 
