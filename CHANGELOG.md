@@ -15,6 +15,13 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.23
+
+This release stops ending the interactive shell that was frozen together with a detected process when frozen processes are ended.
+
+- **Fixed: `roamswitch frozen kill all` also ended the interactive shell that had been frozen together with the detected process.** The ssh connection could be dropped. The shell is now resumed after the other processes are ended. A shell that was frozen before updating to this version is still ended, as before.
+- **Fixed (Client): the text that says why the ssh guard is not working did not name the setting.** On the Client as well, the guard works while sshd is running and is switched with `ssh_guard_enabled` in `config.json`. The text now names this setting.
+
 ### 2.8.22
 
 This release attaches changes that other products made just before a worsening to its notice, as candidate causes.
@@ -30,15 +37,7 @@ This release lets the Server's notification destinations send the alerts of a Se
 - **Fixed: a one-line notification sent to ntfy showed the same sentence in both the title and the body.** It is now sent as a title and a body.
 - **Fixed: a notification sent to ntfy could be refused by an ntfy server that does not accept attachments when the body was exactly at the size limit.** The body limit now leaves a small margin (ntfy and the text format of Webhook).
 
-### 2.8.20
-
-This release makes the diagnostic display available in all 10 languages and fixes how a Secure Boot key enrollment that is still pending is shown.
-
-- **Fixed: a Secure Boot key enrollment that was still pending was shown as "disabled" in languages other than Japanese.** The text even warned that the system might not boot, so it now matches the steps for enrolling the key.
-- **Fixed: some diagnostic text that was shown only in Japanese is now shown in all 10 languages.** This covers the status diagnostics, the scope of DNS protection, the reason a forward was refused, and the names of secret types.
-- **Changed: internal cleanup.** The static analysis (clippy) findings are cleared and unused dependencies are removed. Behavior does not change.
-
-### 1.10.0 - 2.8.19 (summarized)
+### 1.10.0 - 2.8.20 (summarized)
 
 Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
 
@@ -52,6 +51,9 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 - **Fixed: during a package update, the port anomaly guard could block the listener of an updated service as a new program.** A service being updated is no longer blocked, on both the Server and the Client.
 - **Fixed: `roamswitch doctor` showed old records for a directory you no longer protect, or for the home of a user who can no longer log in.** Only records for the current protected targets are shown now. Records that no longer apply are removed at the next check.
 - **Added: on btrfs, when creating new snapshots stops because free disk space is low, the notification and `roamswitch doctor` now say how to get the space back.** A btrfs snapshot keeps the contents of deleted files, so free space does not return until old snapshots are deleted. List them with `sudo roamswitch-ransomware-rollback list` and delete one with `sudo roamswitch-ransomware-rollback delete <ID>`. You decide which snapshot to delete.
+- **Fixed: a Secure Boot key enrollment that was still pending was shown as "disabled" in languages other than Japanese.** The text even warned that the system might not boot, so it now matches the steps for enrolling the key.
+- **Fixed: some diagnostic text that was shown only in Japanese is now shown in all 10 languages.** This covers the status diagnostics, the scope of DNS protection, the reason a forward was refused, and the names of secret types.
+- **Changed: internal cleanup.** The static analysis (clippy) findings are cleared and unused dependencies are removed. Behavior does not change.
 - **Added: when a notification destination refuses a notification, the reason it returned (a short excerpt of the response, with secrets hidden) is recorded.**
 
 **2.8.17**
