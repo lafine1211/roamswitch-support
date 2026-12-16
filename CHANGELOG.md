@@ -15,6 +15,14 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.21
+
+This release lets the Server's notification destinations send the alerts of a Sensor and PulseGuard on the same machine.
+
+- **Added (Server): when RoamSwitch Sensor or PulseGuard runs on the same machine, their alerts can be sent through the Server's destinations (Webhook, ntfy, Telegram, LINE).** For a destination the Server cannot send to, or when the Server is stopped, each product sends by itself. `roamswitch doctor` shows how many alerts were relayed.
+- **Fixed: a one-line notification sent to ntfy showed the same sentence in both the title and the body.** It is now sent as a title and a body.
+- **Fixed: a notification sent to ntfy could be refused by an ntfy server that does not accept attachments when the body was exactly at the size limit.** The body limit now leaves a small margin (ntfy and the text format of Webhook).
+
 ### 2.8.20
 
 This release makes the diagnostic display available in all 10 languages and fixes how a Secure Boot key enrollment that is still pending is shown.
@@ -30,9 +38,11 @@ This release fixes the display and guidance when recovery snapshots are paused.
 - **Fixed: `roamswitch doctor` showed old records for a directory you no longer protect, or for the home of a user who can no longer log in.** Only records for the current protected targets are shown now. Records that no longer apply are removed at the next check.
 - **Added: on btrfs, when creating new snapshots stops because free disk space is low, the notification and `roamswitch doctor` now say how to get the space back.** A btrfs snapshot keeps the contents of deleted files, so free space does not return until old snapshots are deleted. List them with `sudo roamswitch-ransomware-rollback list` and delete one with `sudo roamswitch-ransomware-rollback delete <ID>`. You decide which snapshot to delete.
 
-### 2.8.18
+### 1.10.0 - 2.8.18 (summarized)
 
-This release adds snapshots and restore to the Server, and fixes how the Server works with a Sensor on the same machine and behavior during a package update.
+Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
+
+**2.8.18**
 
 - **Added (Server): the recovery snapshot and restore tool (`roamswitch-ransomware-rollback`) is now in the Server package too.** The same commands as the Client work. On the Server it is not enabled automatically, neither on install nor on update. To enable it, run `sudo systemctl enable --now roamswitch-ransomware-rollback-watch`. While it is not enabled, `roamswitch doctor` shows the steps.
 - **Added: when free disk space is low, no new snapshot is created (Client and Server).** When free space falls below 20% of the used space, creation stops and one notification is sent. It resumes automatically when space returns. Existing snapshots are never deleted. The percentage can be changed with `snapshot_min_free_percent_of_used` (0 turns the check off). For a protected target that is neither btrfs nor LVM, no snapshot is created and `roamswitch doctor` shows the reason.
@@ -41,10 +51,6 @@ This release adds snapshots and restore to the Server, and fixes how the Server 
 - **Added (Server): when RoamSwitch Sensor is on the same machine, the Server allows the Sensor's control port (50543) automatically.** The order of installation does not matter. A setting you turned off by hand is left alone. When the Sensor is removed, only the allowance added automatically is removed.
 - **Fixed: during a package update, the port anomaly guard could block the listener of an updated service as a new program.** A service being updated is no longer blocked, on both the Server and the Client.
 - **Added: when a notification destination refuses a notification, the reason it returned (a short excerpt of the response, with secrets hidden) is recorded.**
-
-### 1.10.0 - 2.8.17 (summarized)
-
-Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
 
 **2.8.17**
 
