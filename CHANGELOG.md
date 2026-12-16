@@ -1088,6 +1088,7 @@ This release fixes how ending and resuming work after a process is stopped, and 
 - **Fixed: when ransomware was detected, the helper did not write the mark that stops the eviction and cleanup of old Vault copies for 7 days.** At each detection the helper now writes the mark, and the ES extension stops eviction and cleanup for 7 days.
 - **Fixed: the descriptions of the MCP knowledge and feature-specification tools did not match the implementation.** The number of items is now 28, and the Air-Gap release is described as "a low-confidence isolation is released after 10 minutes; the others stay until a person releases them".
 - **Fixed: with the event-forwarding webhook body format set to auto, plain text was sent to an ntfy URL that has templating enabled (`tpl`, `template`, `x-template`), and ntfy rejected it with 400 ("message body must be JSON if templating is enabled").** JSON is now sent to such an ntfy URL. When the value is 0, no or false, plain text is still sent.
+- **Fixed: the startup-script check split the value of an assignment that contains a command substitution (such as `fn="$(mktemp /tmp/...)"`) at spaces, and read an argument inside the substitution as the program being run.** Quotes and command substitutions are now read as one word, and what is inside a substitution is judged as the command it runs. This reduces false detections in startup scripts that an administrator has edited.
 
 ## 2.4.14
 
