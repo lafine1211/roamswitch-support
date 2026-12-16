@@ -15,6 +15,13 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.22
+
+This release attaches changes that other products made just before a worsening to its notice, as candidate causes.
+
+- **Added: Server, Sensor and PulseGuard running on the same machine record changes in settings and state with the notification coordinator, and a notice of a worsening carries the earlier changes as candidate causes.** The candidates are changes from 30 minutes before the notice up to the moment it is sent, only those that match the combination of products, up to 4. For example, when Sensor reports that the gateway stopped responding, a firewall change that Server made just before it is listed. When the coordinator is not running, the notice arrives without candidates and without delay. The texts support 10 languages, including Japanese and English.
+- **Added (Server): changes to the operation record, to settings and to the Tailscale advertisement are recorded, and the notices for a notification that could not be sent, an abnormal exit, steadily growing memory and repeated restarts carry candidates.** The Client daemon records changes as well.
+
 ### 2.8.21
 
 This release lets the Server's notification destinations send the alerts of a Sensor and PulseGuard on the same machine.
@@ -31,14 +38,7 @@ This release makes the diagnostic display available in all 10 languages and fixe
 - **Fixed: some diagnostic text that was shown only in Japanese is now shown in all 10 languages.** This covers the status diagnostics, the scope of DNS protection, the reason a forward was refused, and the names of secret types.
 - **Changed: internal cleanup.** The static analysis (clippy) findings are cleared and unused dependencies are removed. Behavior does not change.
 
-### 2.8.19
-
-This release fixes the display and guidance when recovery snapshots are paused.
-
-- **Fixed: `roamswitch doctor` showed old records for a directory you no longer protect, or for the home of a user who can no longer log in.** Only records for the current protected targets are shown now. Records that no longer apply are removed at the next check.
-- **Added: on btrfs, when creating new snapshots stops because free disk space is low, the notification and `roamswitch doctor` now say how to get the space back.** A btrfs snapshot keeps the contents of deleted files, so free space does not return until old snapshots are deleted. List them with `sudo roamswitch-ransomware-rollback list` and delete one with `sudo roamswitch-ransomware-rollback delete <ID>`. You decide which snapshot to delete.
-
-### 1.10.0 - 2.8.18 (summarized)
+### 1.10.0 - 2.8.19 (summarized)
 
 Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
 
@@ -50,6 +50,8 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 - **Fixed (Server): the ransomware notification said "the Server does not create snapshots".** It now gives the same guidance as the Client, matched to the file system of the protected target.
 - **Added (Server): when RoamSwitch Sensor is on the same machine, the Server allows the Sensor's control port (50543) automatically.** The order of installation does not matter. A setting you turned off by hand is left alone. When the Sensor is removed, only the allowance added automatically is removed.
 - **Fixed: during a package update, the port anomaly guard could block the listener of an updated service as a new program.** A service being updated is no longer blocked, on both the Server and the Client.
+- **Fixed: `roamswitch doctor` showed old records for a directory you no longer protect, or for the home of a user who can no longer log in.** Only records for the current protected targets are shown now. Records that no longer apply are removed at the next check.
+- **Added: on btrfs, when creating new snapshots stops because free disk space is low, the notification and `roamswitch doctor` now say how to get the space back.** A btrfs snapshot keeps the contents of deleted files, so free space does not return until old snapshots are deleted. List them with `sudo roamswitch-ransomware-rollback list` and delete one with `sudo roamswitch-ransomware-rollback delete <ID>`. You decide which snapshot to delete.
 - **Added: when a notification destination refuses a notification, the reason it returned (a short excerpt of the response, with secrets hidden) is recorded.**
 
 **2.8.17**
