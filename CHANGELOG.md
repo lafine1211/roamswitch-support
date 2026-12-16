@@ -17,10 +17,11 @@ The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 
 ### 2.8.23
 
-This release stops ending the interactive shell that was frozen together with a detected process when frozen processes are ended.
+This release stops ending the interactive shell that was frozen together with a detected process when frozen processes are ended, and adds a record of ssh logins.
 
 - **Fixed: `roamswitch frozen kill all` also ended the interactive shell that had been frozen together with the detected process.** The ssh connection could be dropped. The shell is now resumed after the other processes are ended. A shell that was frozen before updating to this version is still ended, as before.
 - **Fixed (Client): the text that says why the ssh guard is not working did not name the setting.** On the Client as well, the guard works while sshd is running and is switched with `ssh_guard_enabled` in `config.json`. The text now names this setting.
+- **Added (record only): ssh logins are recorded in a ledger, and for a detection that happens under the shell of a login from a source seen for the first time, one "record only" line appears in the on-device history and timeline.** Nothing is frozen, signaled, held, Air-Gapped or notified, and nothing is sent outside. The record is kept in `/var/lib/roamswitch/origin_shadow.jsonl` (readable only by root, rotated at 2 MiB, 4 MiB at most). The texts support 10 languages. At startup, wtmp is read once with `last -i -F`.
 
 ### 2.8.22
 
