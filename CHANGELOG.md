@@ -1081,6 +1081,13 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 ---
 ## RoamSwitch for Mac
 
+## 2.4.16
+
+This release fixes a problem where logs could become unreadable after a power cut. Updating to this version replaces the helper and the system extensions (the Endpoint Security extension and LinkFilter).
+
+- **Fixed: in logs appended one line at a time (the record-only logs, the detection history, the action journal, the event-forwarding record and others), a line written after a power cut could be joined to the NUL bytes or half-written line left at the end and become unreadable.** If the file does not end with a newline, a newline is written first and the new line starts on its own line.
+- **Fixed: in the evidence chain (`chain.log`), a half-written last line left by a power cut made the whole chain count as broken.** The unreadable part after the last newline is no longer counted as a line, and it is cut off before the next write. A rewritten line in the middle is still detected as before.
+
 ## 2.4.15
 
 This release fixes how ending and resuming work after a process is stopped, and adds keeping the Vault after a detection. Updating to this version replaces the helper.
@@ -1111,17 +1118,12 @@ This release improves the Tailscale and gateway checks, adds a body format to ev
 - **Fixed: plural forms in English, German, Spanish, French, Italian and Portuguese.** The singular is now used in "N other folders", "N other lines", "N more to reach maximum security" and "N original files deleted" in the surge record.
 - **Fixed: problems found in the checks on a virtual machine.** The "stop" whose writer had already exited, the CLI's exit record, the pause-reason text, the re-read of the settings screen, and the CLI warning.
 
-## 2.4.13
-
-This release reduces writes to the SSD and the CPU use of the scans after launch.
-
-- **Changed: the process-start record is written to disk less often.** The lines of the record used to be written one at a time; they are now written in one write per batch, and the synchronization to disk (`fsync`) happens once every 5 seconds. On a machine that starts hundreds of processes a second, the number of writes falls to a few hundredths. The content of the record and the tamper-evidence chain are unchanged. If the power is cut suddenly, at most a few seconds of the record can be lost.
-- **Changed: in the scans of the watched project folders, the listing of a folder that has not changed since the last scan is no longer read again.** For each folder, the previous listing (the subfolders and only the names of the files the checks look for) is saved together with the mark of the folder (inode, modification time, change time), and is used only when the mark is the same. It is saved in `~/Library/Application Support/RoamSwitch/scan_dir_index.json` (readable only by you). A listing older than 24 hours, one saved by another version of the app, and a folder that contains a symbolic link are read again instead. What is checked and the result are unchanged.
-
-## 1.10.0 - 2.4.12 (summarized)
+## 1.10.0 - 2.4.13 (summarized)
 
 The contents of these releases, grouped by theme. The full text of each entry is in this file's git history.
 
+- **Changed: the process-start record is written to disk less often.** The lines of the record used to be written one at a time; they are now written in one write per batch, and the synchronization to disk (`fsync`) happens once every 5 seconds. On a machine that starts hundreds of processes a second, the number of writes falls to a few hundredths. The content of the record and the tamper-evidence chain are unchanged. If the power is cut suddenly, at most a few seconds of the record can be lost.
+- **Changed: in the scans of the watched project folders, the listing of a folder that has not changed since the last scan is no longer read again.** For each folder, the previous listing (the subfolders and only the names of the files the checks look for) is saved together with the mark of the folder (inode, modification time, change time), and is used only when the mark is the same. It is saved in `~/Library/Application Support/RoamSwitch/scan_dir_index.json` (readable only by you). A listing older than 24 hours, one saved by another version of the app, and a folder that contains a symbolic link are read again instead. What is checked and the result are unchanged.
 - **Changed: in the scans of the watched project folders, the results of the checks on files that have not changed are now saved to disk.** Before, the first scan after every restart read all the files again. Only a summary of the result (such as the names and versions of dependencies) is saved; the text of scripts and the contents of files are not. A saved result is used only when the size, the modification time and the change time of the file are all the same and the result was saved less than 24 hours ago. When the version of the app changes, every saved result is discarded. It is saved in `~/Library/Application Support/RoamSwitch/scan_result_cache.json` (readable only by you).
 - **Ransomware detection**
   - The ransomware rules no longer suspend processes. On a detection they raise Air-Gap and send a notice. Canary-file and manual suspends are unchanged. Releasing quarantine no longer resumes processes that were suspended. (2.3.0)
