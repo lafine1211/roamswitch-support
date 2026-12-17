@@ -15,6 +15,15 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.25
+
+This release fixes missed entries in the ssh login record (record only) and a problem where logs could become unreadable after a power cut.
+
+- **Fixed: when wtmp was empty or short (right after a rotation, for example), the ssh login ledger recorded even known sources as a "first-seen source".** While the history does not reach back as far as needed, the source is treated as "unknown". If `wtmp.1` exists, it is read too. This record is record-only and is not used to freeze or hold anything.
+- **Fixed: the source of a login that ends quickly is now recorded in the ledger too.** Logins are also registered when the exec record falls behind. When a very large number of logins start at the same time, some short logins are not recorded. A source that was not recorded is treated as "unknown", so false freezes do not increase.
+- **Fixed: in logs appended one line at a time (the record-only log, the detection history, the confirmed-items record and others), a line written after a power cut could be joined to the NUL bytes or half-written line left at the end and become unreadable.** If the file does not end with a newline, a newline is written first and the new line starts on its own line.
+- **Fixed: in the confirmed-items record, the evidence chain and the record of weakened settings, a half-written last line left by a power cut made the whole record count as broken: confirming items had no effect, and nothing new could be written.** The unreadable part after the last newline is no longer counted as a line, and it is cut off before the next write. A rewritten line in the middle is still detected as before.
+
 ### 2.8.24
 
 This release fixes a false detection in the judgment of autostart entries and adds how to close an item to the "action" items of the daily report.
@@ -33,14 +42,7 @@ This release stops ending the interactive shell that was frozen together with a 
 - **Fixed (Server): the "stop" you choose in a question is now recorded in the operation record as a manual operation (manual, ask_stop).** It used to be recorded as an automatic one. The limit on automatic responses still applies to this "stop", as before. The explanations of the limit (the Server TUI, the knowledge text, the settings template and the documents) are corrected to match (10 languages).
 - **Fixed: with `webhook_format` set to auto, plain text was sent to an ntfy URL that has templating enabled (`tpl`, `template`, `x-template`), and ntfy rejected it with 400 ("message body must be JSON if templating is enabled").** JSON is now sent to such an ntfy URL. When the value is 0, no or false, plain text is still sent. The description of the setting is added in 10 languages.
 
-### 2.8.22
-
-This release attaches changes that other products made just before a worsening to its notice, as candidate causes.
-
-- **Added: Server, Sensor and PulseGuard running on the same machine record changes in settings and state with the notification coordinator, and a notice of a worsening carries the earlier changes as candidate causes.** The candidates are changes from 30 minutes before the notice up to the moment it is sent, only those that match the combination of products, up to 4. For example, when Sensor reports that the gateway stopped responding, a firewall change that Server made just before it is listed. When the coordinator is not running, the notice arrives without candidates and without delay. The texts support 10 languages, including Japanese and English.
-- **Added (Server): changes to the operation record, to settings and to the Tailscale advertisement are recorded, and the notices for a notification that could not be sent, an abnormal exit, steadily growing memory and repeated restarts carry candidates.** The Client daemon records changes as well.
-
-### 1.10.0 - 2.8.21 (summarized)
+### 1.10.0 - 2.8.22 (summarized)
 
 Everything in these releases, grouped by topic (Client and Server Edition unless marked). The full text of each entry is in the git history of this file.
 
@@ -61,6 +63,8 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 - **Fixed: a one-line notification sent to ntfy showed the same sentence in both the title and the body.** It is now sent as a title and a body.
 - **Fixed: a notification sent to ntfy could be refused by an ntfy server that does not accept attachments when the body was exactly at the size limit.** The body limit now leaves a small margin (ntfy and the text format of Webhook).
 - **Added: when a notification destination refuses a notification, the reason it returned (a short excerpt of the response, with secrets hidden) is recorded.**
+- **Added: Server, Sensor and PulseGuard running on the same machine record changes in settings and state with the notification coordinator, and a notice of a worsening carries the earlier changes as candidate causes.** The candidates are changes from 30 minutes before the notice up to the moment it is sent, only those that match the combination of products, up to 4. For example, when Sensor reports that the gateway stopped responding, a firewall change that Server made just before it is listed. When the coordinator is not running, the notice arrives without candidates and without delay. The texts support 10 languages, including Japanese and English.
+- **Added (Server): changes to the operation record, to settings and to the Tailscale advertisement are recorded, and the notices for a notification that could not be sent, an abnormal exit, steadily growing memory and repeated restarts carry candidates.** The Client daemon records changes as well.
 
 **2.8.17**
 
