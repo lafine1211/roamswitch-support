@@ -1092,6 +1092,9 @@ This release adds a check of the recovery snapshots, and notices for dropped eve
 - **New: when the input of ransomware detection was missing, the protected folders are looked over afterward.** The look-over is record-only and stops nothing. RoamSwitch notifies you when it was cut short and when it finds rewrites that look like encryption.
 - **Changed: dropped FSEvents events are counted by the protections that judge file by file, and shown in the protection status as "partly working".**
 - **New: when the Endpoint Security extension stops and starts again, RoamSwitch records it as a gap in the protections that read that extension and notifies you once on the desktop.** The period it was stopped is also covered by the ransomware-detection look-over (record-only). A restart caused by updating, reinstalling or removing the app, or by restarting the Mac, is not counted as a gap and leaves a single line in the notification history. An unexpected stop is also written to the log.
+- **Changed: the notices for changes to important files and for clues of an ssh intrusion now show the time as UTC followed by Japan time.** In languages other than Japanese, the time in the Mac's time zone is shown in place of Japan time.
+- **Fixed: in the block before execution, ClamAV checks could run at the same time and put load on the Mac.** The checks now run one at a time, and a file that has not changed uses the earlier result. When checks are backed up, RoamSwitch notifies you without the ClamAV result.
+- **Fixed: the rule that finds encryption followed by deletion of the original could cut the network during harmless work.** An output whose original file is still there is no longer counted as encryption that removed the original, and a deletion that has been counted is not counted again by later writes. The detection of encryption that really removes the original works as before.
 
 The added wording is available in 10 languages.
 
