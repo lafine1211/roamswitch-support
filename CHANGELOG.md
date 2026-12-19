@@ -1785,6 +1785,13 @@ development — see
 <https://lafine.net/roamswitch-sensor-manual.html> for current status and
 setup instructions.
 
+### 1.0.21
+
+This version fixes how a package update treats a service the administrator stopped.
+
+- **Fixed: a package update no longer enables or starts a service the administrator stopped.** Every update used to enable and restart the services, so a service stopped with `systemctl disable` was enabled and started again after `apt upgrade`. A new installation alone enables and starts them; an update leaves enabled or disabled as it is and restarts only the services that are running, with the new version. Installing again after a removal (with the configuration files left) counts as a new installation.
+- Verification: all workspace tests passed and clippy reported 0 findings. With a fake `systemctl`, a new installation, an update, rpm, a failed dpkg and a reinstall after a removal were checked.
+
 ### 1.0.20
 
 This version fixes notices to ntfy URLs that turn on templating.
@@ -1801,15 +1808,7 @@ This version adds to its notices the changes other products on the same host rec
 - **Added: this host's own link drops and speed changes, and an unreachable gateway or DNS, are recorded with the notification coordinator.** The Server on the same host lists them as possible causes when it reports notices it could not deliver.
 - Verification: all workspace tests passed and clippy reported 0 findings (with the core of roamswitch-linux 2.8.22 alongside). In a VM with Server, Sensor and PulseGuard on the same host, the Sensor's notice of an unreachable gateway listed the Server's firewall change and Air-Gap, a change from 50 minutes before was not listed, and with the coordinator stopped the notice arrived without candidates and without delay.
 
-### 1.0.18
-
-This version lets the Sensor's notices be sent through the channels of RoamSwitch Server on the same host.
-
-- **Added: when RoamSwitch for Linux Server 2.8.21 or later runs on the same host, the Sensor's notices can be sent through the Server's channels (Webhook, ntfy, Telegram, LINE).** The Sensor does not send the kinds the Server took over. It sends the kinds the Server could not take, and syslog, itself. When the Server cannot be reached, the Sensor sends everything itself, as before. `status` shows the kinds sent through the Server's channels.
-- **Fixed: the body sent to ntfy is now at most 4000 bytes.** ntfy treats a body of exactly 4096 bytes as over the limit and turns it into an attachment, and a server that does not accept attachments answers 400.
-- Verification: all workspace tests passed and clippy reported 0 findings (Docker, with the core of roamswitch-linux 2.8.21 alongside). In a VM with Server and Sensor on the same host, the Sensor's notices arrived through the Server's channels.
-
-### 0.2.1 - 1.0.17 (summarized)
+### 0.2.1 - 1.0.18 (summarized)
 
 The full text of each item is in this file's git history.
 
@@ -1850,6 +1849,8 @@ The full text of each item is in this file's git history.
   - **Added: the webhook body can be sent as plain text (`notify.webhook_format`).** Set to `text`, only the notification text is sent, as plain text (`text/plain`). A receiver that shows the body as it is, such as ntfy, used to show the JSON. The default `json` is unchanged. It is the same as Server Edition's `webhook_format`. The TUI settings screen can set it too. (1.0.12)
   - **Changed: `auto` was added to the Webhook format (`notify.webhook_format`) and made the default.** ntfy URLs get only the notice text as plain text; other destinations get JSON. This is the same as Server Edition and PulseGuard. `json` and `text` written in the configuration file are used as they are. (1.0.13)
   - **Added: when RoamSwitch for Linux 2.8.17 or later (Client or Server) runs on the same host, the notices for a gateway MAC change, a rogue DHCP server and a rogue IPv6 router are not sent twice to the same kind of channel.** Before sending, the Sensor asks RoamSwitch's notification coordinator (`roamswitch-notify-hub`) which of the two sends it. When the coordinator is not running or does not answer, the Sensor sends them itself, as before. (1.0.17)
+  - **Added: when RoamSwitch for Linux Server 2.8.21 or later runs on the same host, the Sensor's notices can be sent through the Server's channels (Webhook, ntfy, Telegram, LINE).** When the Server cannot be reached, the Sensor sends everything itself. (1.0.18)
+  - **Fixed: the body sent to ntfy is now at most 4000 bytes.** ntfy treats a body of exactly 4096 bytes as over the limit and turns it into an attachment. (1.0.18)
 - **Service health and lockdown**
   - **Added: a notification when the daemon or the collector exits abnormally and systemd starts it again.** The daemon sends one notification (high) and one operation-log entry; the collector sends one to the channels of notify set. A crash loop is bundled into one an hour with the count. When either stops responding for 30 seconds, systemd ends and restarts it. Nothing is sent for `systemctl restart`, an update or a stop. (1.0.6)
   - **Changed: when the settings are broken at start, the last settings read correctly (`config.json.last-good`) are used.** (1.0.6)
