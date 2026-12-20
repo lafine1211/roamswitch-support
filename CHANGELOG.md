@@ -1104,6 +1104,7 @@ This release adds a check of the recovery snapshots, notices for dropped events 
 - **Fixed: Current Status showed "blocked by the firewall from outside" on the remote-login line even when inbound Tailscale traffic was allowed.**
 - **Fixed: a running process's command line was used for decisions even when only part of it could be read.** It is now used only when read in full, and the process tree no longer mixes in a different process that reused the same pid.
 - **Changed: the anchor that records port scans moved out of `com.apple/`.** This keeps the same connection from being recorded twice when your own pf setup is in use.
+- **Fixed: the port watch could block an Apple sharing service you had turned on in System Settings (Remote Login, File Sharing, Screen Sharing and others) as an "unknown port".** It now leaves the service alone and notifies you once. The notice no longer carries claims such as "possible backdoor"; it says what happened, why, and where to change it. When a blocked port stops listening, the block is removed automatically and recorded in the notification history. Old blocks left by earlier versions are cleaned up at the first check after the update. A port you blocked by hand is not unblocked.
 
 The added wording is available in 10 languages.
 
