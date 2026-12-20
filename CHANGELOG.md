@@ -1083,7 +1083,7 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 
 ## 2.4.17
 
-This release adds a check of the recovery snapshots, and notices for dropped events and for a stopped ES extension. Updating to this version replaces the helper.
+This release adds a check of the recovery snapshots, notices for dropped events and for a stopped ES extension, and fixes to Link Protection and pf. Updating to this version replaces the helper.
 
 - **New: the "Ransomware Recovery…" window now checks the recovery snapshots.** At regular intervals it checks the Full Disk Access permission, whether the snapshot meant for recovery still exists, and the free space actually available. Once a day it attaches a snapshot read-only and checks that the check file RoamSwitch placed and a folder listing can be read. This does not prove that every file can be taken out. RoamSwitch notifies you when the permission is removed or when a snapshot stays unreadable. The state can also be read through the MCP tool `get_ransomware_recovery_snapshots`.
 - **New: "Run restore test".** It takes the check file out of the recovery snapshot into a test folder under `~/RoamSwitch-Recovered/` and checks that it matches the record. The window shows success, a content mismatch or an extraction failure, with the time taken. "Delete the test files" removes what was taken out.
@@ -1095,6 +1095,15 @@ This release adds a check of the recovery snapshots, and notices for dropped eve
 - **Changed: the notices for changes to important files and for clues of an ssh intrusion now show the time as UTC followed by Japan time.** In languages other than Japanese, the time in the Mac's time zone is shown in place of Japan time.
 - **Fixed: in the block before execution, ClamAV checks could run at the same time and put load on the Mac.** The checks now run one at a time, and a file that has not changed uses the earlier result. When checks are backed up, RoamSwitch notifies you without the ClamAV result.
 - **Fixed: the rule that finds encryption followed by deletion of the original could cut the network during harmless work.** An output whose original file is still there is no longer counted as encryption that removed the original, and a deletion that has been counted is not counted again by later writes. The detection of encryption that really removes the original works as before.
+- **Changed: Link Protection now notifies you on the desktop when a connection it held for a warning is blocked without an answer.** Blocks that happened while the app was not running are reported together at the next launch. The number of held connections is capped; the excess is blocked at once and reported together. The number of confirmation windows open at once is limited, and further hosts are combined into one notice. You are also told when the Link Protection extension stops or restarts.
+- **Fixed: when many connections to a warned destination arrived at once, unrelated connections could be judged late.** Heavy work was moved out of the extension's decision path, and held connections are now blocked at their deadline.
+- **Fixed: when the pf rules were removed repeatedly, the Mac could stay without rules for a long time.** The rules are put back at intervals, and repeats are reported once an hour.
+- **Fixed: in Link Protection's check of a brand name combined with another word, words containing the letter l (login, alert and so on) never matched, so some names were not warned about.** The word list is now normalised the same way before comparing.
+- **New: in Standard protection, you can allow inbound Tailscale traffic to chosen ports only.** It is off by default and does not apply to Maximum Lockdown or Air-Gap. The existing setting that allows all ports is unchanged; when both are set, all ports win.
+- **New: the rules and anchors in your own /etc/pf.conf are now included after RoamSwitch's rules.** RoamSwitch's blocks take effect first. If the file cannot be read, RoamSwitch runs with its own rules only and tells you. They are not included for the boot-time protection, Air-Gap or the kill switch.
+- **Fixed: Current Status showed "blocked by the firewall from outside" on the remote-login line even when inbound Tailscale traffic was allowed.**
+- **Fixed: a running process's command line was used for decisions even when only part of it could be read.** It is now used only when read in full, and the process tree no longer mixes in a different process that reused the same pid.
+- **Changed: the anchor that records port scans moved out of `com.apple/`.** This keeps the same connection from being recorded twice when your own pf setup is in use.
 
 The added wording is available in 10 languages.
 
