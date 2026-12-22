@@ -1083,7 +1083,7 @@ Everything in these releases, grouped by topic (Client and Server Edition unless
 
 ## 2.4.17
 
-This release adds a check of the recovery snapshots, notices for dropped events and for a stopped ES extension, and fixes to Link Protection and pf. Updating to this version replaces the helper.
+This release adds a check of the recovery snapshots, notices for dropped events and for a stopped ES extension, and fixes to Link Protection and pf. Updating to this version replaces the helper. Right after the update, until the helper is replaced, an action such as switching a sharing service can fail with "could not communicate with the helper application". Quit RoamSwitch and open it again to fix this.
 
 - **New: the "Ransomware Recovery…" window now checks the recovery snapshots.** At regular intervals it checks the Full Disk Access permission, whether the snapshot meant for recovery still exists, and the free space actually available. Once a day it attaches a snapshot read-only and checks that the check file RoamSwitch placed and a folder listing can be read. This does not prove that every file can be taken out. RoamSwitch notifies you when the permission is removed or when a snapshot stays unreadable. The state can also be read through the MCP tool `get_ransomware_recovery_snapshots`.
 - **New: "Run restore test".** It takes the check file out of the recovery snapshot into a test folder under `~/RoamSwitch-Recovered/` and checks that it matches the record. The window shows success, a content mismatch or an extraction failure, with the time taken. "Delete the test files" removes what was taken out.
