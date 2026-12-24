@@ -56,6 +56,11 @@ between them.
 | 📄 Log & diagnostics export (CSV / JSON) | ❌ | 🚀 |
 | Devices | 1 | 2 |
 
+**Using Tailscale**: RoamSwitch for Mac can operate only the Homebrew Tailscale (`brew install tailscale`) with a
+tailscaled installed by `sudo tailscaled install-system-daemon`. The Tailscale apps (the App Store version and the one
+from the official site) are shown as status only and cannot be operated. Setup steps are in the
+[Mac manual](https://roamswitch.com/en/mac-manual.html).
+
 ## Pricing
 
 One‑time purchase — no subscription.

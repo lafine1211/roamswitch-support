@@ -55,6 +55,11 @@ Macのネットワーク境界を自律的に守るメニューバーアプリ�
 | 📄 ログ・診断結果のエクスポート（CSV / JSON） | ❌ | 🚀 |
 | 利用可能台数 | 1 台 | 2 台 |
 
+**Tailscale を使う場合**: Mac 版の RoamSwitch が操作できるのは、Homebrew の Tailscale(`brew install tailscale`)と、
+`sudo tailscaled install-system-daemon` で入れた tailscaled だけです。Tailscale のアプリ(App Store 版と、
+公式サイトのアプリ版)は状態の表示だけで、操作できません。設定の手順は
+[Mac 版マニュアル](https://roamswitch.com/mac-manual.html)にあります。
+
 ## 価格
 
 買い切り（サブスクリプションではありません）。
