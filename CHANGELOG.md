@@ -41,14 +41,14 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 - **Ransomware protection**: Improved detection and Air-Gap. Client rules pause a process when its writer is judged to be of low trust. A stopped process can be resumed or ended in the app or with `roamswitch frozen`. Some judgments now only record instead of isolating.
 - **Recovery**: Added a copy taken just before a rewrite (Vault, enabled with your consent), a check that files can be retrieved, and a free-space check before restoring. The Server now ships recovery snapshots too (not enabled automatically; enable with `sudo systemctl enable --now roamswitch-ransomware-rollback-watch`). New snapshots stop being created when free space is low.
 - **Tampering and persistence watch**: Wider coverage, changed lines shown in notifications, and fewer false detections from package updates.
-- **Web protection (Server)**: A source that sends a request used only in attacks is blocked automatically. Blocking is the default for new installs. To turn it off, use `attack=warn` in `web_guard.conf`.
+- **Web protection (Server)**: A source that sends a request used only in attacks is blocked automatically. Blocking is on by default. To turn it off, use `attack=warn` in `web_guard.conf`.
 - **Notifications**: Added a dedicated ntfy channel, the `auto` body format and a digest for low severity. Notifications from Server, Sensor and PulseGuard on the same host are coordinated, and recent changes are attached as possible causes.
 - **Network**: Standard protection does not answer ping from outside. Added an option to allow inbound traffic over Tailscale, a notification when Tailscale routes overlap your LAN, and a Server setting for allowed forwarding directions (`forward_allow`). Secure DNS falls back to the original DNS on networks where it cannot be reached.
 - **Headless machines**: You can still get in over ssh on an unregistered network (`ssh_keep_reachable_when_headless`).
-- **Permissions**: Detection and notification history can be read by root and administrator groups (`roamswitch`, `sudo`, `wheel`). Other users see only their own entries.
+- **Permissions**: Detection and notification history can be read by root and by the administrator group (the first of `roamswitch`, `sudo`, `wheel` that exists). Other users see only their own entries.
 - **New features**: A check before opening links, link and email address diagnosis, version checks of containers and images, periodic-communication detection, kernel module watch, `roamswitch incidents`, and a beginner setup for the Server with a dedicated investigation account.
 - **Setting changes**: The per-hour count settings for automatic responses were removed. The `dry_run` setting also reads the older `shadow`. The open-file limit (`LimitNOFILE`) was raised.
-- **Installation and supported OSes**: RHEL, AlmaLinux and Rocky Linux 9 or later are supported; 8 is not. `tshark` is now a required dependency. If Debian or Ubuntu asks whether non-root users may capture packets, choose "No".
+- **Installation and supported OSes**: RHEL, AlmaLinux and Rocky Linux 9 or later are supported; 8 is not. The Client RPM does not target the RHEL 9 family (it targets Fedora and CentOS Stream). `tshark` is now a required dependency. If Debian or Ubuntu asks whether non-root users may capture packets, choose "No".
 
 **1.10 - 1.17**
 
@@ -121,7 +121,7 @@ Updating to this version replaces the helper.
 - **Notifications and records**: Added an activity log, maintenance windows, an operation record and updating of the important-file baseline.
 - **Settings**: Added four protection presets, a protection status window, restriction of SSH sources and brute-force blocking.
 - **AI agents**: Added audits of agent and MCP settings, and MCP tools.
-- **Vulnerabilities and Web**: Added package CVE matching, Web shell detection rules and ClickFix warnings. The ClickFix warning does not clear the clipboard automatically.
+- **Vulnerabilities and Web**: Added package CVE matching, Web shell detection rules and ClickFix warnings. When ClickFix Guard is on, it only warns and does not clear the clipboard. When it is off, a matching command is cleared automatically.
 - **Bundled apps**: AccessScope, PathScope and PersonalSOC are now bundled.
 - **Fixes**: Fixed problems with display languages, false detections and repeated notifications.
 
