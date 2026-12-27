@@ -15,6 +15,13 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.26
+
+- Updated the bundled PathScope to 1.0.8, which fixes how names with special characters are handled (includes a security fix).
+- Fixed a problem where the check could stop partway with some styles of configuration.
+- The bundled PathScope now stops at a limit when there are very many paths, and marks the result as cut off.
+- When the analysis cannot be completed, PathScope now exits with code 3 and gives no result, so it cannot be mistaken for "no paths".
+
 ### 2.8.25
 
 - Fixed missed and wrong entries in the ssh login record (record only).
@@ -205,6 +212,7 @@ A separate app that analyzes privilege escalation paths, read-only.
 ### 1.0.8
 
 - Fixed how names with special characters are handled (includes a security fix).
+- Fixed a problem where the check could stop partway with some styles of configuration.
 - When the analysis cannot be completed, PathScope now exits with code 3 and gives no result, so it cannot be mistaken for "no paths".
 - On Linux: RoamSwitch for Linux already includes PathScope. Do not install the standalone PathScope on a PC that uses RoamSwitch (you would be asked to remove RoamSwitch).
 
