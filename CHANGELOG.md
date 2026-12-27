@@ -202,6 +202,12 @@ A security diagnosis tool for access logs. It is a separate app from RoamSwitch 
 
 A separate app that analyzes privilege escalation paths, read-only.
 
+### 1.0.8
+
+- Fixed how names with special characters are handled (includes a security fix).
+- When the analysis cannot be completed, PathScope now exits with code 3 and gives no result, so it cannot be mistaken for "no paths".
+- On Linux: RoamSwitch for Linux already includes PathScope. Do not install the standalone PathScope on a PC that uses RoamSwitch (you would be asked to remove RoamSwitch).
+
 ### 1.0.7
 
 - The path search now has limits, and the output says when it was cut off. Change them with `--max-paths` and others.
