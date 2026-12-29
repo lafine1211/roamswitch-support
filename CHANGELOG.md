@@ -15,6 +15,165 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.27
+
+Unless noted otherwise, these apply to both the Client and Server editions.
+
+**Behavior that changes in this release**
+
+- Only administrators can read the detection records, the locations of the decoy files, the unreviewed detections and the state of the SSH protection. For other users, the app, the commands and MCP say that permission is missing and how to check.
+- (Client) When several people share one computer, settings are used in this order: an administrator's, root's, then other users'. After the update the settings in use may switch to another person's; you are told once when that happens.
+- (Client) Settings that weaken real-time scanning, and vulnerabilities marked as handled, are used only when an administrator or root set them.
+- (Client) Only the person who imported a WireGuard configuration and administrators can replace or remove it. Anyone can still use "Disconnect" and emergency recovery.
+- (Client) When the Tailscale exit node in use goes down, the VPN and the kill switch stay on, traffic stays blocked, and you are told once. The kill switch also stays on when traffic stops going through the exit node.
+- Emergency recovery no longer resumes a stopped process when the reason it was stopped cannot be confirmed. At the end it shows the process ID and says that the reason cannot be confirmed. Resume it with `--resume-frozen` or from the list of frozen processes.
+- (Client) When link protection reaches the number of connections it can hold, connections to hosts with a strong warning are blocked.
+- When an unknown port is blocked automatically, other ports the same program opens are blocked too until it is allowed. On the Client, "Allow" applies to the program, not to one port number, and lifts all blocks made for it. On the Server, `allowed_ports` still works per port number.
+- MCP and `--json` answers return `null` for lists and counts that could not be read, and include a field that says whether they could be read.
+- The secret scan ends with exit code 2 when the single file you named could not be read.
+- Commands now end with exit code 1 when an operation failed and 3 when its result could not be confirmed. Incorrect use also ends with a code other than 0. Some of them used to end with 0 even after a failure. Check any scripts that use them.
+- (Client) After an isolation caused by a detection is lifted, the stricter of the automatic protection level for that network and the level you had chosen by hand is applied. When your choice is dropped, you are told, along with where to choose it again.
+- When file changes need to be checked again, this is first recorded in the notification history and the status, and the re-check runs automatically. You are notified when this goes on for a long time, or when the re-check finds a problem. The notification for a long-lasting state names the program using the most CPU when it can be told.
+
+**Added**
+
+- `sudo roamswitch incidents review` groups unreviewed detections by kind, target and date and lets you choose which ones to close. Before that, unimportant ones and isolations that have been lifted are closed automatically. The Server does the same when it sends the daily report.
+- You can create a narrow exception from the ID of a notification or alert: `sudo roamswitch exception from-notice <ID>` or "Make an exception…" in the notification history on the Client, and `sudo roamswitch server exception from-alert <ID>` on the Server.
+- (Server) Added a watch for reads of credential files such as SSH keys. Exceptions go in `credential_access_watch_allow` in `server.conf`.
+- (Client) Added an "Allow this program" button to credential file notifications. You can list and remove what you allowed in the settings window or with `sudo roamswitch credential-watch`.
+- When a decoy file is deleted, you are told and the file is put back in the same place.
+- Changes to the SSH keys of system accounts that can log in are now watched too.
+- Rewrites that encrypt only the end of a file are now detected, and so is slow encryption on the Server.
+- (Client) The check before a program runs stays in force even if the daemon crashes. If it cannot stay in force, you are told. Files that changed while it was stopped are reviewed after it starts.
+- (Client) In standard protection you can choose which ports accept incoming connections over Tailscale (`sudo roamswitch tailscale-inbound`).
+- (Client) An exit node that RoamSwitch removed because it was offline is connected again automatically when it is back online. You are told when IPv6 traffic may leave outside the exit node.
+- (Client) When another user stops the VPN, the person who was using it is told. When a WireGuard configuration is replaced or removed, the person who imported it is told.
+- (Client) Before connecting with a WireGuard configuration imported by another user who is not an administrator, a window asks you to confirm the server. Removing a configuration and changing the VPN type also ask first.
+- You are told when an automatic recovery snapshot could not be taken.
+- (Server) You are told when Falco or Tetragon stops, even if the other one is still running.
+- `sudo roamswitch doctor` and other views show the last failure of the script that runs after a detection.
+- When the record used to check evidence for tampering breaks partway, the broken record is kept, a new one is started, and you are told.
+- (Client) Files that arrive inside a folder in your downloads folder are now checked too. What could not be checked completely is shown on the status screen.
+- (Client) You are told when the pinned router stops responding.
+
+**Notifications**
+
+- Fixed files and accounts changed by a package update (apt, dpkg, dnf, zypper, pacman) sometimes being reported as tampering. Changes that cannot be confirmed as coming from the update are still reported.
+- Fixed notifications sometimes being delayed or not sent because RoamSwitch misjudged whether a package update was running.
+- Fixed traffic sometimes being cut just because ordinary work such as `userdel -r` deleted decoy files, or because decoy files were moved. Traffic is still cut when their content has changed or when the change cannot be confirmed as ordinary work.
+- Fewer false detections that treated backups, encryption tools or updates inside containers as attacks.
+- Fixed the second and later notifications sometimes not appearing when detections about different files, programs or containers followed each other. Those that follow within a short time are grouped into one.
+- Fixed the notification sometimes not being sent when an isolation started again after one was lifted.
+- An unchanged ongoing state is no longer notified again at every update or restart.
+- If the daemon stops right after a detection, the notification is sent at the next start.
+- Fixed notifications sometimes arriving late when the notification history had grown long.
+- Fewer cases where a notification named a program other than the one that made the change.
+- File integrity notifications show the time in both the device's time zone and UTC (Japan time and UTC when the language is Japanese).
+- (Server) The daily report lists unhandled items that continue from earlier days separately.
+- Notifications are shorter, with the target and what to do first. The full text stays in the notification history.
+- Notifications that ask you to do something say where in the app to do it or which command to run.
+- The text of PulseGuard notifications now matches what actually happens. RoamSwitch does not stop any work.
+- Added the missing `sudo` to commands that need administrator rights in notifications, the app, help and MCP.
+- (Server) The daily report, its notification and the MCP summary no longer show commands that change the owner or permissions of places in home folders or in the OS.
+
+**Display and guidance**
+
+- Failure messages now say what to do next. The app and notification texts are available in 10 languages.
+- Fixed "none", "0", "on" or "off" being shown when a record or state could not be read. It now says that it could not be read and how to check.
+- (Client) Fixed the app saying that protection was running while the service was stopped, and not showing a protection level that had been lowered temporarily.
+- (Client) `roamswitch status` and the VPN page show why the VPN is not connecting automatically and what to do next.
+- (Client) Fixed text that could not be read with light themes.
+- (Server) When no folder is set for the File Scan Guard, it now says that nothing is scanned and how to set one.
+- (Client) Fixed the app sometimes closing when it showed the result of an operation, and the isolation window sometimes staying open.
+- (Client) Fixed operations that were only taking a while sometimes being shown as failed, or as the daemon being stopped. The app shows "Working…" until they finish.
+- (Client) Fixed being asked whether to keep a port blocked or allow it when the port had not been blocked.
+- Fixed programs that open a UDP port only to send data sometimes being reported as unknown listeners. The text of the notification was also revised.
+- Fixed the WireGuard connection made by RoamSwitch sometimes being reported as a listener whose owner is unknown. Other WireGuard connections are now reported by interface name.
+- (Client) When you choose "Deny" for a USB keyboard or disk, RoamSwitch now checks that it was really stopped, and tells you to unplug it if it was not.
+- (Client) Revised the description of the USB storage hold to match what it actually does. In Maximum lockdown, or when "New USB devices are not allowed by default" is on, a drive is stopped as soon as it is plugged in. Otherwise, a drive that has been mounted automatically may not be stopped.
+- Fixed some diagnostic rows giving the heading again as the reason. The reason and what you can do are now written separately.
+- (Client) Fixed the app sometimes freezing or using CPU continuously while it checked the state of the radios.
+- (Client) Fixed the app sometimes freezing until a service restart finished, and the "Harden" button in the diagnosis sometimes staying disabled after you cancelled it.
+- (Client) Fixed the network sometimes being blocked again when router spoofing ended and the real router came back.
+- (Client) Fixed the network sometimes being blocked again right after you lifted a block caused by suspected router spoofing.
+- Fixed files that were already quarantined, or no longer in place, being reported as failures to quarantine.
+- The list of npm install scripts separates the ones that really run from the ones that usually do not.
+- Protections now have the same names in the app, notifications, commands and help. Also fixed guidance naming a button or tab differently from what the screen shows.
+- When the work of a protection stops, you are now told on the status screen and by a notification. Until now it could still be shown as on.
+- Fixed files that were too large or could not be read, and scans that ended partway, sometimes being counted as checked or as having no problem. The number of files ClamAV could not finish checking is shown in status and other views.
+- Fixed the link check sometimes giving no result for a domain in Japanese or another script entered without `https://`. Links written with an uppercase `HTTPS://` are now read correctly as well.
+- The "Gateway ARP lock" diagnostic now passes only while the lock is actually in effect.
+- Dependency lists that cannot be parsed (lock files, `pom.xml` and others) are shown as not read. Also fixed entries being missed in `requirements.txt` with extras or a BOM, and in `pom.xml` with a prefix.
+- Revised the guidance shown after restoring a folder from a btrfs snapshot. The folder that keeps your previous data also holds other snapshots and the contents of subvolumes that were inside the original folder, so do not delete it as a whole without checking.
+- (Client) A WireGuard configuration with items that cannot be used now shows those items and how to fix them.
+- (Client) Fixed a manual Air-Gap being shown as if an attack had been detected.
+- (Client) Fixed a possibly fake router sometimes being remembered as a trusted router or as the one to pin.
+
+**Isolation, recovery and VPN**
+
+- When blocking the network fails, it keeps trying until it succeeds and shows how to stop traffic yourself right away. Fixed the app saying that traffic was blocked when it was not.
+- (Client) Fixed the computer sometimes staying offline after emergency recovery because the VPN server did not answer. Without an answer, the VPN is disconnected and the app says so.
+- When the program that deleted a decoy file is identified, it is stopped if an attack is suspected and it is still running. Otherwise the notification gives its name and what to do next.
+- Fixed Wi-Fi sometimes staying off after emergency recovery.
+- (Client) Fixed WireGuard configurations not being imported, and configurations that specify DNS not connecting.
+- (Client) Fixed the VPN sometimes reconnecting automatically on the same network after you chose "Disconnect".
+- (Client) Fixed the notification that traffic is blocked sometimes staying on screen after the VPN was disconnected.
+- (Client) Fixed RoamSwitch sometimes removing an exit node that you chose in Tailscale yourself.
+- (Client) Fixed RoamSwitch sometimes removing a working exit node when Tailscale showed it as offline.
+- (Client) Fixed the VPN sometimes still being shown as connected when the exit node in use was not responding. You are now told on screen and by a notification.
+- (Client) Traffic that does not go through the VPN is shown in the app and in `roamswitch status`. The app does not say traffic is stopped unless the block was confirmed.
+- (Client) Fixed automatic connection sometimes never happening when Tailscale was not yet available at startup. It now connects once Tailscale is available.
+- Fixed traffic sometimes stopping on a network adapter connected after startup while a Tailscale exit node was in use. If you choose an exit node directly with the `tailscale` command, connections that have already stalled may take a while to recover.
+- (Client) Fixed the exit node setting being left behind, and used again the next time Tailscale started, after you chose "Disconnect" or ran emergency recovery while Tailscale was not running. RoamSwitch now removes it once Tailscale is running.
+- (Client) When the kill switch keeps blocking traffic because Tailscale stopped or was logged out, RoamSwitch now tells you once, with the reason and what to do. The same applies when there is no WireGuard tunnel.
+- Fixed startup sometimes being cut off by a timeout while the disk was busy.
+- (Client) If the kill switch comes off while the VPN is connected, it is put back automatically. You are told when it cannot be put back or when its state stays unconfirmed.
+- (Client) Fixed the automatic VPN not connecting after a restart when maximum lockdown was fixed by hand.
+- (Client) Fixed the unusual port guard sometimes blocking the distribution's SSH port, and blocks that were no longer needed staying in place.
+- Fixed traffic sometimes being cut afterwards when you recovered or lifted an isolation while it was still being applied.
+- (Client) Fixed the network sometimes taking a long time to come back after you lifted an isolation on a busy computer.
+- Lifting an isolation, lifting a block and deleting a quarantined file are now confirmed before you are told that they worked. When they did not, the reason and what to do next are shown.
+- Fixed radios that you had turned off yourself being turned on when an isolation was lifted. Emergency recovery still turns them on.
+- Fixed confirmation windows acting on outdated information when the situation changed while they were open: lifting an isolation and allowing a port.
+- (Client) When traffic is stopped because of the VPN, the tray menu now shows it and offers "Disconnect".
+- (Client) Fixed the VPN being shown as established while Air-Gap was stopping all traffic.
+- (Client) Fixed "Connect now" for Tailscale showing nothing when the VPN did not connect. It now shows the reason and what to do next. The same applies when you turn on automatic connection.
+- (Client) Fixed the VPN being cut when you chose another exit node while connected with "Connect now". It now stays connected through the exit node you chose.
+- (Client) Fixed the connection sometimes being lost when you connected WireGuard again while it was already connected.
+- (Client) Fixed a VPN you connected yourself being disconnected when the service restarted or was updated.
+- (Server) Fixed the host still being shown as isolated after another operation removed the blocking rules. They are now applied again automatically.
+- When a reboot ends an isolation, you are told once that traffic can flow again and what to check. Radios turned off for the isolation are turned back on.
+- (Client) Fixed emergency recovery from the app sometimes not restoring everything. Steps that failed are shown by name.
+- (Client) Fixed the isolation display disappearing when only the radios were turned back on during an isolation.
+- Fixed the record of a released isolation sometimes staying unresolved.
+- (Client) Fixed the protection level on screen sometimes differing from the rules actually in place after an isolation was lifted.
+- (Client) Fixed a protection level chosen by hand sometimes ending although the machine had not moved to another network.
+- (Client) Fixed a protection level chosen "Until the next disconnect" sometimes staying in force after the machine moved to another network.
+
+**Performance and stability**
+
+- Fixed the daemon's memory use growing and not coming back down.
+- Less load while copying many files and when many programs start at once.
+- Fixed some of the work that delayed stopping and restarting. A forced stop is now reported separately from a crash.
+- USB disks can be ejected even during a scan. You are told when a scan starts.
+- A failure partway through the work of a protection no longer stops the whole of it.
+- Fixed recovery copies sometimes not being kept for a changed file, and identical copies being kept more than once.
+- Stricter checks of the place where recovery copies are kept. When a copy could not be kept for lack of free space, this is now shown.
+- Fixed the saving of recovery copies sometimes being counted as a mass change of files when a user's home (`/home/<name>`) is a separate file system of its own. If copying has stopped because of this, it stays stopped after the update. It resumes by itself 7 days after it stopped. `sudo roamswitch-ransomware-rollback vault status` shows whether it is stopped. If you have had no mass-change notice that you do not recognise, `sudo roamswitch-ransomware-rollback vault hold-clear` resumes it at once.
+- (Server) Fixed the web access watch sometimes stopping after a certain access.
+- (Client) Fixed a download sometimes staying unchecked when the service stopped while checking it.
+
+**Sensor, settings and updates**
+
+- (Client) Fixed the previous version sometimes staying in use after an update that took two minutes or more (2.8.10 to 2.8.26). If `sudo ls -l /proc/$(systemctl show -p MainPID --value roamswitch)/exe` ends with `(deleted)`, run `sudo systemctl restart roamswitch`.
+- (Server) Fixed updates turning timers back on that an administrator had disabled, and `roamswitch-webgate` staying on the previous version after an update.
+- (Debian, Ubuntu) Fixed RoamSwitch being removed when the standalone PersonalSOC, PathScope or AccessScope was installed with apt. When you remove RoamSwitch while a standalone tool is installed, you are told to reinstall it. On 2.8.26 or earlier, update RoamSwitch first.
+- Fixed duplicates when a Sensor audit was requested twice, results that were not received, and problems with unpairing and entering the pairing code.
+- Fixed changes sometimes being lost when the app, a command and the service wrote settings at the same time.
+- Fixed passwords sometimes staying in the execution record.
+- Fixed the Falco and ClamAV settings not being written on openSUSE, Fedora and the RHEL family. (Server) Also fixed Falco sometimes not starting because of an exception it could not use.
+- Fixed ClamAV sometimes being unable to read files, and so giving no scan result, on the RHEL family and Fedora with SELinux enabled. No SELinux setting needs to be changed.
+
 ### 2.8.26
 
 - Updated the bundled PathScope to 1.0.8, which fixes how names with special characters are handled (includes a security fix).
