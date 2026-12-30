@@ -27,7 +27,7 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 - (Client) Only the person who imported a WireGuard configuration and administrators can replace or remove it. Anyone can still use "Disconnect" and emergency recovery.
 - (Client) When the Tailscale exit node in use goes down, the VPN and the kill switch stay on, traffic stays blocked, and you are told once. The kill switch also stays on when traffic stops going through the exit node.
 - Emergency recovery no longer resumes a stopped process when the reason it was stopped cannot be confirmed. At the end it shows the process ID and says that the reason cannot be confirmed. Resume it with `--resume-frozen` or from the list of frozen processes.
-- (Client) When link protection reaches the number of connections it can hold, connections to hosts with a strong warning are blocked.
+- (Client) With Link Protection set to "Ask first", when too many connections are already waiting for your answer, new connections to sites that need confirmation (such as ones judged to be phishing) are blocked without waiting.
 - When an unknown port is blocked automatically, other ports the same program opens are blocked too until it is allowed. On the Client, "Allow" applies to the program, not to one port number, and lifts all blocks made for it. On the Server, `allowed_ports` still works per port number.
 - MCP and `--json` answers return `null` for lists and counts that could not be read, and include a field that says whether they could be read.
 - The secret scan ends with exit code 2 when the single file you named could not be read.
