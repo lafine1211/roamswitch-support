@@ -149,6 +149,7 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 - (Client) Fixed the protection level on screen sometimes differing from the rules actually in place after an isolation was lifted.
 - (Client) Fixed a protection level chosen by hand sometimes ending although the machine had not moved to another network.
 - (Client) Fixed a protection level chosen "Until the next disconnect" sometimes staying in force after the machine moved to another network.
+- Fixed a problem where, with DNS Threat Guard (on the Server, the DNS sinkhole) off or after turning it off, the DNS servers you had set could be replaced by others, or removed so that names could not be resolved. On computers that use NetworkManager and are already in this state, the setting is restored automatically.
 
 **Performance and stability**
 
@@ -156,6 +157,7 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 - Less load while copying many files and when many programs start at once.
 - Fixed some of the work that delayed stopping and restarting. A forced stop is now reported separately from a crash.
 - USB disks can be ejected even during a scan. You are told when a scan starts.
+- (Client) Removing a USB drive from the allow list while it is in use no longer disconnects it at once. The next time you plug it in, it is treated as a device that is not allowed.
 - A failure partway through the work of a protection no longer stops the whole of it.
 - Fixed recovery copies sometimes not being kept for a changed file, and identical copies being kept more than once.
 - Stricter checks of the place where recovery copies are kept. When a copy could not be kept for lack of free space, this is now shown.
