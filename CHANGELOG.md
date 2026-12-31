@@ -15,6 +15,11 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.28
+
+- Fixed a problem where data written to a USB stick could be lost if the stick was unplugged right after ejecting it.
+- Remove USB sticks before updating. If you update with one still plugged in, eject it after the update has finished.
+
 ### 2.8.27
 
 Unless noted otherwise, these apply to both the Client and Server editions.
