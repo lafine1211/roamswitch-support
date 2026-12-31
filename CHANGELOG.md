@@ -15,6 +15,49 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.29
+
+Unless noted otherwise, these apply to both Client and Server.
+
+**Behaviour changes in this version**
+
+- (Client) With USB protection on, USB disks you have not allowed are stopped from right after startup. USB disks that also have volume buttons and the like now ask for permission as disks. Allowing one makes the whole device usable.
+- (Client) The "standard" USB protection makes keyboards and mice usable first. Where this is not supported, it works as before.
+- (Client) If you choose "Deny" for a stopped USB storage device, it stays stopped until you unplug it. When you plug it in again, you are asked again.
+- (Client) When you stop or remove protection, USB devices that RoamSwitch stopped become usable again.
+- (Client) The first-time setup adds only the keyboards you are using to the allow list.
+- (Client) Newly created settings files can be read only by their owner.
+
+**Added**
+
+- (Client) `roamswitch usb list` shows the stopped USB devices and why, and `roamswitch usb allow` allows them.
+- (Client) Files of users whose home directory is on a different disk from `/home` are now watched too.
+- You are told when virus definition updates keep failing and the definitions have become old.
+
+**Scanning USB disks and backup disks (Client)**
+
+- The disk is no longer kept busy during a scan; it is read a little at a time.
+- Reading starts after writes to the disk have finished. `roamswitch status` and other views show what the scan is waiting for.
+- A disk that was removed during a scan, or could not be scanned completely, is not counted as fully scanned, and you are told what to do next.
+- Scanning also works where the ClamAV service does not respond. On PCs with little memory, scans do not run side by side.
+- btrfs disks are now scanned.
+
+**Encrypted home directories and separate disks**
+
+- Fixed: the file watch could get in the way of closing an encrypted home directory or removing a disk. The watch resumes by itself when you open or reconnect it.
+- Fixed: closing an encrypted home directory or removing a disk could report that files or decoys had been deleted. While something is not being watched, the status says so.
+- Decoy credential files that could not be placed at startup are now placed automatically once that becomes possible.
+
+**Other fixes**
+
+- (Client) Fixed: USB notices and lists could say a disk had been stopped when it had not. Devices are shown by product name, with their numbers.
+- (Client) Fixed: settings saved with `sudo` could be reported as "Applied" or "On" although they were not being used.
+- (Client) Fewer false reports that correct files placed during a package update do not match the package records.
+- (Client) When rechecking for file changes, other disks and subvolumes inside home directories are checked too. If some places could not be checked, they are listed instead of saying no matching files were found.
+- Before restoring a whole folder from a snapshot, if another disk or the like is inside it, nothing is changed and you are shown how to detach it.
+- Fixed how the strength of the response is decided when reading of credentials is detected.
+- (Client) Improved: the check made when a file is opened could keep the operation waiting for a long time.
+
 ### 2.8.28
 
 - Fixed a problem where data written to a USB stick could be lost if the stick was unplugged right after ejecting it.
