@@ -299,7 +299,7 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 - For a disk you connect for the first time, RoamSwitch asks a little while after you connect it whether to scan it. You can scan now, decide later, or never scan that disk automatically.
 - Scanning now has a speed limit. It pauses while other work is using the disk and when the disk is slow to respond. A disk that stays read-only until its scan ends is scanned without waiting for other work.
 - Disks that were already connected before RoamSwitch started are now scanned too. A little while after it starts, RoamSwitch asks or begins the scan.
-- You can change automatic scanning per disk in the USB protection settings. Turning it off requires an administrator password.
+- You can change automatic scanning per disk under "USB / BadUSB Guard Settings…" in the menu. Turning it off requires an administrator password.
 - If a scan stops partway, RoamSwitch tells you so and what to do next.
 
 ## 2.4.19
