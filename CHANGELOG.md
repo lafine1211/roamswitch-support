@@ -292,6 +292,16 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 ---
 ## RoamSwitch for Mac
 
+## 2.4.20
+
+**Scanning external hard disks and SSDs (Pro)**
+
+- For a disk you connect for the first time, RoamSwitch asks a little while after you connect it whether to scan it. You can scan now, decide later, or never scan that disk automatically.
+- Scanning now has a speed limit. It pauses while other work is using the disk and when the disk is slow to respond. A disk that stays read-only until its scan ends is scanned without waiting for other work.
+- Disks that were already connected before RoamSwitch started are now scanned too. A little while after it starts, RoamSwitch asks or begins the scan.
+- You can change automatic scanning per disk in the USB protection settings. Turning it off requires an administrator password.
+- If a scan stops partway, RoamSwitch tells you so and what to do next.
+
 ## 2.4.19
 
 - Fixed a problem where, with some features turned on, the app could quit right after launch (introduced in 2.4.18).
