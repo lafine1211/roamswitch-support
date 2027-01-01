@@ -296,6 +296,8 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 
 **Distribution stopped (2027-01-01)**: with "internal network scan detection" turned on, the app quits right after launch. Automatic updates and the DMG are back on 2.4.17. A fixed version is being prepared.
 
+If 2.4.18 does not start, download <https://lafine.net/downloads/RoamSwitch.dmg> (2.4.17), replace RoamSwitch in the Applications folder with it and open it. Your settings are kept. You can update as usual once the fixed version is out.
+
 Updating to this version replaces the helper and system extensions.
 
 **External disks**
