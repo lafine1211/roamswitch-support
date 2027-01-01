@@ -292,6 +292,42 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 ---
 ## RoamSwitch for Mac
 
+## 2.4.18
+
+Updating to this version replaces the helper and system extensions.
+
+**External disks**
+
+- USB storage permission and scanning now also apply to external HDDs and SSDs. A disk you allowed for read and write is usable that way from the moment you connect it.
+- Folders are now scanned to the end, and items that could not be checked are reported as a count. Telling disk read errors apart is also improved.
+- If you eject or unmount a disk during a scan, the scan stops and releases the disk.
+- Fixed notifications that could name a different disk, appear twice, or not match the actual state.
+
+**Notifications and status**
+
+- You can create a narrow exception from credential file and decoy credential file notifications.
+- You are notified when a decoy credential file is deleted or replaced, and a deleted one is put back.
+- Notifications are shorter and say what to do next.
+- When a record cannot be read, the app says so instead of showing "0" or "OK".
+- "Launch at login" now shows the actual registration state in macOS.
+
+**VPN, isolation and other accounts**
+
+- Fixed how WireGuard and Exit Node state is shown, and how routes and DNS are handled after disconnecting or recovering.
+- Fixed returning from isolation or emergency recovery, and handling of a protection level chosen by hand.
+- A VPN or block set by another account is no longer changed automatically. Weakening protection for the whole Mac requires administrator authentication.
+
+**Other**
+
+- When launched only to open a link, the app quits after handing over the link.
+- Fixed virtual machine and Internet Sharing traffic being cut when pf was reloaded.
+- Fixed problems with responsiveness, memory use, windows and menus.
+
+**Limitations in this version**
+
+- External disks already connected before RoamSwitch starts are not scanned automatically. You can check them with "📁 Custom Folder Scan…".
+- On macOS 27, the list of connected USB devices or the connection notification may not appear.
+
 ## 2.4.17
 
 Updating to this version replaces the helper. If an operation right after the update fails with "could not communicate with the helper application", quit RoamSwitch and open it again.
