@@ -294,6 +294,8 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 
 ## 2.4.18
 
+**Distribution stopped (2027-01-01)**: with "internal network scan detection" turned on, the app quits right after launch. Automatic updates and the DMG are back on 2.4.17. A fixed version is being prepared.
+
 Updating to this version replaces the helper and system extensions.
 
 **External disks**
