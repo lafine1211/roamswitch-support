@@ -292,11 +292,15 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 ---
 ## RoamSwitch for Mac
 
+## 2.4.19
+
+- Fixed a problem where, with some features turned on, the app could quit right after launch (introduced in 2.4.18).
+- If 2.4.18 is installed and does not open, it cannot update itself. Download <https://lafine.net/downloads/RoamSwitch.dmg>, replace RoamSwitch in the Applications folder with it and open it. Your settings are kept.
+- External HDDs and SSDs may be scanned in full automatically when connected or after you log in. Large disks take a long time. You can stop the scan with "Stop virus scan" in the menu.
+
 ## 2.4.18
 
-**Distribution stopped (2027-01-01)**: with "internal network scan detection" turned on, the app quits right after launch. Automatic updates and the DMG are back on 2.4.17. A fixed version is being prepared.
-
-If 2.4.18 does not start, download <https://lafine.net/downloads/RoamSwitch.dmg> (2.4.17), replace RoamSwitch in the Applications folder with it and open it. Your settings are kept. You can update as usual once the fixed version is out.
+2.4.18 was withdrawn because of a defect. Use 2.4.19.
 
 Updating to this version replaces the helper and system extensions.
 
