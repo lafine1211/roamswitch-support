@@ -472,6 +472,16 @@ A security diagnosis tool for access logs. It is a separate app from RoamSwitch 
 
 A separate app that analyzes privilege escalation paths, read-only.
 
+### 1.0.9
+
+- Fixed a problem on Linux where PathScope could suggest a command that changes the owner or permissions of shared folders or a user's home folder. If you followed such a suggestion for the temporary folders (/tmp, /var/tmp), restore them with `sudo chmod 1777 /tmp /var/tmp`. If you changed the owner of a home folder, restore it with `sudo chown USER: /home/USER`.
+- Reads more of the scheduled job and service settings to find files that run as administrator. Forms it cannot read are listed as not collected.
+- Also checks the folders that scheduled job and service settings name as places to search for components.
+- No longer suggests commands that change the owner or permissions of the standard /usr/local folders themselves.
+- Long commands and paths now wrap.
+- Times in the history and in the comparison with the previous run follow your computer's time zone and the selected language.
+- Replaced internal names shown on screen with plain wording.
+
 ### 1.0.8
 
 - Fixed how names with special characters are handled (includes a security fix).
