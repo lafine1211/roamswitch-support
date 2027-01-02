@@ -15,6 +15,53 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.31
+
+**External disk scans**
+
+- You can now choose on the screen whether disks are scanned automatically when you plug them in.
+- When a disk scan is postponed, the disk's card now shows when RoamSwitch will check again.
+- On disks with repeated read errors, the scan now ends early and waits before the next automatic scan.
+- When some files or folders cannot be read, the scan now continues elsewhere and tells you what could not be read.
+- If you unplug a disk during a scan you requested, the scan now continues from where it left off the next time you connect the disk.
+- Harmless test files are now recorded in the history without a notification.
+
+**Ransomware protection**
+
+- Client: detection that finds encryption from the affected files, rather than from the program that wrote them, is now on by default. When it finds encryption, it notifies you and cuts off the network.
+- To switch this detection off, write `"ransomware_set_evidence_mode": "off"` in the settings file `~/.config/roamswitch/config.json`. The values `dry_run` and `shadow`, written by earlier versions, now count as on. Only the settings of an administrator or of a user logged in at the computer can switch it off (where an administrator has settings, only the administrator's). If those settings already say `off`, it stays off after the update.
+- Home folders outside /home are now watched as user home folders as well.
+- Improved how files are checked when many of them are changed in a short time.
+- Fixed an issue where harmless files could be mistaken for encrypted files.
+- Notifications about file changes now name the program that made the changes, and changes from the same write are grouped into one notification.
+- Questions about a process started from an SSH login now say when and where the login came from.
+- Fixed an issue where a question waiting for your answer could disappear when there were many questions.
+- When recovery copies cannot be made, the reason now says which disk is short of free space.
+
+**Malware quarantine**
+
+- If a file changes between detection and quarantine, it is now checked again before it is quarantined.
+- If a file changes while RoamSwitch is waiting for your answer and no threat is found any more, the file is left in place and you are told that it has changed.
+- Improved how files that ClamAV could not check are handled.
+- Fixed the confirmation windows for quarantine and USB devices sometimes not appearing again.
+
+**Server**
+
+- Malware found by the file scan is now quarantined in places where this was not possible before. When a file cannot be quarantined, you are told why and what to do next.
+- Fixed an issue where the DNS sinkhole could record that the original settings had been restored before this was finished.
+
+**Display and notifications**
+
+- Fixed an issue where switches on the settings screen could differ from the actual settings.
+- Fixed an issue where the note that a restart is needed could disappear soon after applying a preset.
+- Fixed an issue where the DNS protection status and the "manual" label of the protection level could differ from the actual state.
+- The daily report no longer suggests commands that change the owner or permissions of standard system folders and shared folders.
+
+**Other**
+
+- The glibc version required by the packages now matches what the programs actually need.
+- Updated the bundled PathScope to 1.0.10.
+
 ### 2.8.30
 
 **External disk scans**
