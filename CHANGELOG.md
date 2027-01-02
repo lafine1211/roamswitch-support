@@ -331,6 +331,33 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 ---
 ## RoamSwitch for Mac
 
+## 2.4.24
+
+**Ransomware protection**
+
+- Fixed writes made while the app was not running sometimes being judged as a new attack after it started.
+- Files whose permissions, tags or similar were changed, and whose content is known to be unchanged, are no longer counted as rewritten.
+- Improved the checks made when many files are rewritten in a short time.
+- Fixed folders sometimes being counted as files that could not be read.
+
+**Malware scanning**
+
+- Automatic ClamAV checks now run one after another instead of many at once, which lowers the load when many files arrive together.
+- Fixed the check of files with certain names.
+- Fixed the check started by the emergency window sometimes being started twice.
+- Improved how permissions are handled for files restored from quarantine.
+
+**Notifications**
+
+- Repeats of the same thing are kept in the notification history only, and a different change is reported separately.
+- Saving the SSH authorized keys file now gives one notification per save.
+- Fixed restored log and history files sometimes being reported as deleted.
+- Scan notifications no longer show a warning mark or unnecessary advice when no threat was found.
+
+**DNS protection**
+
+- Fixed DNS protection sometimes turning off after network isolation was lifted.
+
 ## 2.4.23
 
 - Improved notifications and records about network isolation. Whether your Mac was isolated is now recorded after the detection.
