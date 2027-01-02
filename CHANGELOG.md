@@ -485,6 +485,13 @@ A security diagnosis tool for access logs. It is a separate app from RoamSwitch 
 
 A separate app that analyzes privilege escalation paths, read-only.
 
+### 1.0.10
+
+- Instructions for setting up scheduled runs now match the operating system you are using.
+- Fixed an issue where the setup button and its explanation could contradict each other when scheduled runs could not be set up.
+- Fixed an issue where text in the previous language remained after switching languages while a comparison with the previous result or a what-if result was shown.
+- Fixed an issue where long paths ran off the edge of the screen.
+
 ### 1.0.9
 
 - Fixed a problem on Linux where PathScope could suggest a command that changes the owner or permissions of shared folders or a user's home folder. If you followed such a suggestion for the temporary folders (/tmp, /var/tmp), restore them with `sudo chmod 1777 /tmp /var/tmp`. If you changed the owner of a home folder, restore it with `sudo chown USER: /home/USER`.
