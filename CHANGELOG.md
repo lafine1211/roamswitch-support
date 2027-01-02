@@ -292,6 +292,19 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 ---
 ## RoamSwitch for Mac
 
+## 2.4.21
+
+- Fixed an issue where, with automatic blocking of USB storage turned on, an allowed external disk left connected while the Mac restarted could not be used until it was reconnected.
+- Fixed an issue where an external disk allowed for reading and writing could stay read-only.
+- Malware found while scanning external HDDs, SSDs and Time Machine backups is now reported right away, without waiting for the scan to finish.
+- Improved how RoamSwitch decides whether to end a scan early on external disks with many read errors.
+- Fixed an issue where some malware could be mistaken for a harmless test file.
+- When a scan of an external disk finds a harmless test file (EICAR), it is now kept in the notification history.
+- Fixed an issue where the "partly active" status of ransomware detection could fail to clear.
+- Fixed an issue where, with automatic blocking of USB storage turned on, the prompt for a reinserted USB storage device might not appear.
+- Notifications about external disk scans now use the actual name of the menu they point to.
+- Updated the bundled PathScope to 1.0.9.
+
 ## 2.4.20
 
 **Scanning external hard disks and SSDs (Pro)**
