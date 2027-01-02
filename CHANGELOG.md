@@ -331,6 +331,14 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 ---
 ## RoamSwitch for Mac
 
+## 2.4.23
+
+- Improved notifications and records about network isolation. Whether your Mac was isolated is now recorded after the detection.
+- When the network could not be isolated, the notification now shows what to do near the top.
+- Improved how approval of USB storage is handled.
+- Improved how files and folders created after monitoring has started are handled.
+- Reviewed the notifications about changes to logs and history files. Different changes are now notified separately, and grouped changes stay in the history.
+
 ## 2.4.22
 
 - Improved how ransomware protection judges file changes.
