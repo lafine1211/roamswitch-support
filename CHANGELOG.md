@@ -592,6 +592,11 @@ It is under development. See
 
 A security diagnosis tool for access logs. It is a separate app from RoamSwitch (Apache-2.0). The Server Edition deb and rpm bundle the command (`accessscope`), and the Linux Client and Mac editions bundle the command and the GUI app.
 
+### 1.0.11
+
+- The report and the screen now start with the conclusion: the numbers of the detections to check, that there is no sign an attack succeeded, and whether some part could not be checked.
+- Fixed a crash that could occur when the period was given as a very large number or with a unit in full-width characters. It is now reported as a mistake in the option.
+
 ### 1.0.10
 
 - Each detection in `--format brief-json` now includes the evidence of whether the attack had an effect (`effect`).
@@ -665,6 +670,15 @@ A separate app that analyzes privilege escalation paths, read-only.
 ## PersonalSOC
 
 A separate app that collects device logs and defense status, read-only, and turns them into a report.
+
+### 1.0.12
+
+- The report, the screen and the terminal output are shorter. Only what to do today and what to check when you have time come first. The evidence, counts and charts are under "Details".
+- Fixed the overall risk being high even without a single finding of high severity. Because the calculation changed, the first check after the update says that the value cannot be compared with the previous one.
+
+### 1.0.11
+
+- An entry made up only of vulnerabilities the distributor has not fixed yet is now rated "low" and says so. Those known to be exploited, or likely to be, are not affected.
 
 ### 1.0.10
 
