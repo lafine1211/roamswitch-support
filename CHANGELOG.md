@@ -60,7 +60,6 @@ The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 **Other**
 
 - The glibc version required by the packages now matches what the programs actually need.
-- Updated the bundled PathScope to 1.0.10.
 
 ### 1.10.0 - 2.8.30 (summary)
 

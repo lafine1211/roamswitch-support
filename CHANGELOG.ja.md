@@ -60,7 +60,6 @@ Linux 版（systemd + nftables）。apt / dnf / zypper で配布（GPG 署名）
 **その他**
 
 - パッケージが必要とする glibc の版を、実際の中身に合わせました。
-- 同梱の PathScope を 1.0.10 に更新しました。
 
 ### 1.10.0 - 2.8.30(まとめ)
 
