@@ -331,6 +331,18 @@ Unless noted otherwise, these apply to both the Client and Server editions.
 ---
 ## RoamSwitch for Mac
 
+## 2.4.22
+
+- Improved how ransomware protection judges file changes.
+- Prompts asking whether to allow several external disks are now shown one at a time.
+- The title of the notification shown when USB storage is ejected now matches what actually happened.
+- Fixed an issue where the AI Agent Setup Audit screen could show a monitoring status that did not match the setting.
+- Fixed an issue where RoamSwitch could report that it had quit unexpectedly when starting after the Mac had been shut down.
+- Improved how the app starts so that it does not run twice at the same time.
+- Fixed an issue where time when your Mac was turned off could be shown as time when monitoring had stopped.
+- Fixed an issue where some monitors could be shown as having nothing to watch even though they were working.
+- Updated the bundled PathScope to 1.0.10.
+
 ## 2.4.21
 
 - Fixed an issue where, with automatic blocking of USB storage turned on, an allowed external disk left connected while the Mac restarted could not be used until it was reconnected.
