@@ -15,6 +15,45 @@ Products: [RoamSwitch for Linux](#roamswitch-for-linux) | [RoamSwitch for Mac](#
 The Linux edition (systemd + nftables), distributed via apt / dnf / zypper
 (GPG‑signed). See <https://lafine.net/linux>.
 
+### 2.8.30
+
+**External disk scans**
+
+- When you connect an external HDD or SSD for the first time, RoamSwitch now asks whether to scan it. The scan pauses as needed, depending on other work and the state of the disk. If it stops partway, it continues from where it left off at the next opportunity.
+- When malware is found, you are now notified without waiting for the scan to finish.
+- When a disk is connected but not being scanned, its card on the screen now shows the reason.
+- When a scan finds malware and some files were left unchecked, the notification now gives the reason and what to do next.
+
+**Ransomware protection**
+
+- Separate disks mounted inside your home folder are now watched for file changes as well. When recovery copies are on, files on those disks are also copied. On Server, separate disks mounted inside the watched folders are watched too.
+- Places not covered by monitoring or recovery are now shown on the screen and in the status output.
+- Scheduled copies and copies made just before a write are now counted and kept separately.
+- Notifications about file changes that happen one after another are now grouped together.
+- Files being encrypted one after another sometimes went undetected. Detection has been improved.
+- Fixed an issue where files belonging to version control software could be mistaken for encrypted files.
+- Fixed an issue where recovering a location not included in a snapshot could create an empty folder and report success.
+- Removed the processing of records that were not used for detection.
+
+**Malware checks**
+
+- Fixed an issue where some malware could be mistaken for a harmless test file.
+- Fixed an issue where checking a downloaded file could affect the results for other files.
+- Fixed an issue where ClamAV could keep running after being turned off.
+
+**Display and notifications**
+
+- While the device is isolated, the screen now shows the conditions for ending the isolation.
+- Invisible characters in names are now displayed in a visible form.
+- Fixed an issue where a question about file changes could say that a process was still running after it had ended.
+- The counts in the subject and the opening line of the daily report now match.
+
+**Other**
+
+- On Server, the DNS sinkhole now pauses its connection checks during isolation and checks again right after the isolation ends.
+- Improved the guidance shown when updating or removing the packages.
+- Updated the bundled PathScope to 1.0.9.
+
 ### 2.8.29
 
 Unless noted otherwise, these apply to both Client and Server.
